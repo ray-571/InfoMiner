@@ -63,7 +63,5 @@ Configure your Groq API key, then start the application:
 uvicorn main:app --reload --port 8001
 ```
 
-Open `http://127.0.0.1:8001` in your browser.
----
 
 **InfoMiner — Upload. Discover. Connect. Understand.**
