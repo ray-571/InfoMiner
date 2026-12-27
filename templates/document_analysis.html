@@ -1,0 +1,1983 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7651A8">
+    <title>Document Analysis | InfoMiner</title>
+
+    <script>
+        (() => {
+            const theme = localStorage.getItem("infominer-theme") || "system";
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+
+    <style>
+        :root {
+            color-scheme: light;
+            --accent:#7651A8; --accent-hover:#62408F;
+            --accent-soft:#F3EEFA; --accent-border:#E8DDF5;
+            --background:#F8F7FA; --surface:#FFFFFF;
+            --surface-secondary:#F5F3F7; --surface-hover:#F3EFF8;
+            --text-primary:#211D26; --text-secondary:#716B78;
+            --text-muted:#96909D; --border:#EAE6EE;
+            --shadow:0 3px 16px rgba(32,20,45,.035);
+            --danger:#B84A55; --success:#26865D;
+            --sidebar-width:255px;
+        }
+
+        html[data-theme="dark"] {
+            color-scheme:dark;
+            --accent:#B99AE5; --accent-hover:#C9ADEE;
+            --accent-soft:#30253F; --accent-border:#49365F;
+            --background:#17151B; --surface:#211E26;
+            --surface-secondary:#29252F; --surface-hover:#302A39;
+            --text-primary:#F2EFF5; --text-secondary:#B9B2C1;
+            --text-muted:#91899B; --border:#393440;
+            --shadow:0 3px 16px rgba(0,0,0,.12);
+            --danger:#EF929B; --success:#72C99D;
+        }
+
+        @media(prefers-color-scheme:dark) {
+            html[data-theme="system"] {
+                color-scheme:dark;
+                --accent:#B99AE5; --accent-hover:#C9ADEE;
+                --accent-soft:#30253F; --accent-border:#49365F;
+                --background:#17151B; --surface:#211E26;
+                --surface-secondary:#29252F; --surface-hover:#302A39;
+                --text-primary:#F2EFF5; --text-secondary:#B9B2C1;
+                --text-muted:#91899B; --border:#393440;
+                --shadow:0 3px 16px rgba(0,0,0,.12);
+                --danger:#EF929B; --success:#72C99D;
+            }
+        }
+
+        * {margin:0;padding:0;box-sizing:border-box}
+        body {
+            min-height:100vh;background:var(--background);
+            color:var(--text-primary);
+            font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+            font-size:14px;transition:background .2s,color .2s;
+        }
+        button,input,select,textarea {font:inherit}
+        button {color:inherit}
+        a {color:inherit;text-decoration:none}
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position:fixed;inset:0 auto 0 0;z-index:30;
+            width:var(--sidebar-width);display:flex;flex-direction:column;
+            padding:25px 17px 18px;background:var(--surface);
+            border-right:1px solid var(--border);transition:transform .25s ease;
+        }
+        .brand {
+            display:flex;align-items:center;gap:11px;
+            padding:0 9px;margin-bottom:36px;
+        }
+        .brand-logo {
+            width:43px;height:43px;flex-shrink:0;display:grid;
+            place-items:center;border-radius:13px;
+            background:var(--accent-soft);border:1px solid var(--accent-border);
+        }
+        .brand-name {font-size:22px;font-weight:780;letter-spacing:-.8px}
+        .brand-name span {color:var(--accent)}
+        .brand-caption {
+            margin-top:3px;font-size:9px;font-weight:700;
+            letter-spacing:1.1px;color:var(--text-muted);
+        }
+        .navigation {flex:1;overflow-y:auto}
+        .nav-item {
+            min-height:43px;display:flex;align-items:center;gap:12px;
+            padding:0 12px;margin-bottom:5px;border-radius:9px;
+            color:var(--text-secondary);font-size:13px;font-weight:550;
+            transition:.18s;
+        }
+        .nav-item svg {width:18px;height:18px;flex-shrink:0;stroke:currentColor}
+        .nav-item:hover {background:var(--surface-hover);color:var(--accent)}
+        .nav-item.active {
+            background:var(--accent-soft);color:var(--accent);font-weight:700;
+        }
+        .nav-section {
+            margin:27px 0 10px;padding:0 12px;color:var(--text-muted);
+            font-size:10px;font-weight:750;letter-spacing:1.3px;
+        }
+        .sidebar-bottom {padding-top:15px;border-top:1px solid var(--border)}
+        .account-trigger {
+            width:100%;display:flex;align-items:center;gap:11px;
+            padding:10px 8px;border:0;border-radius:9px;
+            background:transparent;text-align:left;cursor:pointer;
+        }
+        .account-trigger:hover,.account-trigger[aria-expanded="true"] {
+            background:var(--surface-hover);
+        }
+        .avatar {
+            width:37px;height:37px;display:grid;place-items:center;
+            flex-shrink:0;border-radius:50%;background:var(--accent-soft);
+            color:var(--accent);font-weight:750;
+        }
+        .account-details {min-width:0;flex:1}
+        .account-name {
+            max-width:145px;overflow:hidden;text-overflow:ellipsis;
+            white-space:nowrap;font-size:12px;font-weight:700;
+        }
+        .account-type {margin-top:3px;color:var(--text-muted);font-size:11px}
+        .account-chevron {color:var(--text-muted);font-size:17px}
+        .account-menu {
+            margin:5px 0 7px;padding:8px;border:1px solid var(--border);
+            border-radius:10px;background:var(--surface);box-shadow:var(--shadow);
+        }
+        .account-menu[hidden] {display:none}
+        .account-menu-info {padding:8px 9px 11px}
+        .account-menu-info strong {display:block;font-size:12px}
+        .account-menu-info span {
+            display:block;margin-top:4px;color:var(--text-muted);font-size:11px;
+        }
+        .account-menu-divider {height:1px;background:var(--border);margin:3px 0 6px}
+        .account-menu-action {
+            width:100%;display:flex;align-items:center;gap:10px;
+            padding:10px 9px;border:0;border-radius:7px;
+            background:transparent;color:var(--text-secondary);
+            font-size:12px;text-align:left;cursor:pointer;
+        }
+        .account-menu-action:hover {
+            background:var(--surface-hover);color:var(--accent);
+        }
+        .account-menu-action.logout:hover {color:var(--danger)}
+
+        /* MAIN LAYOUT */
+
+        .main-content {
+            min-height:100vh;margin-left:var(--sidebar-width);
+            padding:32px 42px 50px;max-width:1700px;
+        }
+        .topbar {
+            display:flex;justify-content:space-between;align-items:center;
+            gap:20px;margin-bottom:29px;
+        }
+        .topbar-left {display:flex;align-items:center;gap:12px}
+        .breadcrumb {color:var(--text-secondary);font-size:12px}
+        .breadcrumb strong {color:var(--text-primary);font-weight:650}
+        .topbar-actions {display:flex;align-items:center;gap:10px}
+        .theme-select {
+            height:39px;padding:0 11px;border:1px solid var(--border);
+            border-radius:9px;background:var(--surface);
+            color:var(--text-secondary);outline:none;font-size:12px;cursor:pointer;
+        }
+        .mobile-menu-button {
+            display:none;width:39px;height:39px;place-items:center;
+            border:1px solid var(--border);border-radius:9px;
+            background:var(--surface);cursor:pointer;
+        }
+        .mobile-menu-button svg {width:19px;height:19px;stroke:currentColor}
+
+        /* PAGE HEADING */
+
+        .page-heading {margin-bottom:25px}
+        .eyebrow {
+            color:var(--accent);font-size:10px;font-weight:800;
+            letter-spacing:1.5px;margin-bottom:10px;
+        }
+        h1 {font-size:clamp(25px,3vw,32px);letter-spacing:-1px;font-weight:750}
+        .page-description {
+            color:var(--text-secondary);font-size:13px;margin-top:9px;
+            line-height:1.7;max-width:680px;
+        }
+
+        /* PANELS AND INPUTS */
+
+        .panel {
+            background:var(--surface);border:1px solid var(--border);
+            border-radius:14px;box-shadow:var(--shadow);
+            padding:23px;margin-bottom:22px;
+        }
+        .panel-heading {font-size:15px;font-weight:720;margin-bottom:7px}
+        .panel-description {color:var(--text-muted);font-size:12px;line-height:1.6}
+        .selection-grid {
+            display:grid;grid-template-columns:minmax(0,1fr) auto;
+            gap:14px;margin-top:21px;align-items:end;
+        }
+        .field label {
+            display:block;font-size:11px;font-weight:700;margin-bottom:8px;
+        }
+        .field select,.field input,.field textarea {
+            width:100%;border:1px solid var(--border);
+            background:var(--background);color:var(--text-primary);
+            border-radius:8px;padding:12px;outline:none;font-size:12px;
+            transition:border .2s;
+        }
+        .field select:focus,.field input:focus,.field textarea:focus {
+            border-color:var(--accent);
+        }
+        .field select:disabled,.field input:disabled,.field textarea:disabled {
+            opacity:.6;cursor:not-allowed;
+        }
+        .primary-button {
+            border:0;background:var(--accent);color:white;border-radius:8px;
+            padding:12px 19px;font-size:12px;font-weight:700;
+            transition:background .2s,transform .2s;white-space:nowrap;cursor:pointer;
+        }
+        .primary-button:hover {background:var(--accent-hover);transform:translateY(-1px)}
+        .primary-button:disabled {opacity:.55;cursor:not-allowed;transform:none}
+        .secondary-button {
+            border:1px solid var(--border);background:var(--surface);
+            color:var(--text-primary);border-radius:8px;padding:10px 14px;
+            font-size:11px;font-weight:650;cursor:pointer;
+        }
+        .secondary-button:hover {border-color:var(--accent);color:var(--accent)}
+        .upload-area {
+            display:flex;align-items:center;justify-content:space-between;
+            gap:15px;margin-top:18px;padding:15px;border:1px dashed var(--border);
+            border-radius:10px;background:var(--background);
+        }
+        .upload-info {min-width:0}
+        .upload-info strong {display:block;font-size:12px;margin-bottom:5px}
+        .upload-info span {color:var(--text-muted);font-size:11px;line-height:1.5}
+        .upload-controls {display:flex;align-items:center;gap:9px}
+        .file-input {max-width:230px;font-size:11px}
+        .form-actions {
+            display:flex;align-items:center;justify-content:space-between;
+            gap:12px;margin-top:18px;
+        }
+        .status-message {font-size:11px;color:var(--text-muted);line-height:1.5}
+        .status-message.error {color:var(--danger)}
+        .status-message.success {color:var(--success)}
+        .hidden {display:none!important}
+
+        /* EMPTY STATE */
+
+        .empty-state {text-align:center;padding:48px 20px}
+        .empty-icon {
+            width:52px;height:52px;display:grid;place-items:center;
+            border-radius:15px;background:var(--accent-soft);
+            color:var(--accent);font-size:23px;margin:0 auto 16px;
+        }
+        .empty-state h3 {font-size:15px;margin-bottom:8px}
+        .empty-state p {
+            font-size:12px;color:var(--text-secondary);line-height:1.6;
+        }
+
+        /* ANALYSIS RESULTS */
+
+        .results-header {
+            display:flex;align-items:center;justify-content:space-between;
+            gap:15px;margin-bottom:22px;
+        }
+        .results-header h2 {font-size:16px;font-weight:750}
+        .results-meta {font-size:10px;color:var(--text-muted);text-align:right}
+
+        /* MARKDOWN CONTENT */
+
+        .answer-content,.message-text {
+            font-size:13px;line-height:1.85;color:var(--text-primary);
+            overflow-wrap:anywhere;white-space:normal;
+        }
+        .answer-content > :first-child,.message-text > :first-child {margin-top:0}
+        .answer-content > :last-child,.message-text > :last-child {margin-bottom:0}
+        .answer-content h1,.answer-content h2,.answer-content h3,
+        .answer-content h4,.message-text h1,.message-text h2,
+        .message-text h3,.message-text h4 {
+            color:var(--text-primary);line-height:1.4;
+            letter-spacing:-.25px;margin:22px 0 10px;font-weight:750;
+        }
+        .answer-content h1,.message-text h1 {font-size:20px}
+        .answer-content h2,.message-text h2 {font-size:17px}
+        .answer-content h3,.message-text h3 {font-size:15px}
+        .answer-content h4,.message-text h4 {font-size:14px}
+        .answer-content p,.message-text p {margin:0 0 13px}
+        .answer-content strong,.message-text strong {font-weight:750}
+        .answer-content em,.message-text em {font-style:italic}
+        .answer-content ul,.answer-content ol,
+        .message-text ul,.message-text ol {
+            margin:9px 0 15px;padding-left:25px;
+        }
+        .answer-content li,.message-text li {margin:5px 0;padding-left:3px}
+        .answer-content li > ul,.answer-content li > ol,
+        .message-text li > ul,.message-text li > ol {margin:5px 0}
+        .answer-content blockquote,.message-text blockquote {
+            margin:14px 0;padding:10px 15px;
+            border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+            background:var(--accent-soft);color:var(--text-secondary);
+        }
+        .answer-content hr,.message-text hr {
+            border:0;border-top:1px solid var(--border);margin:20px 0;
+        }
+        .answer-content a,.message-text a {color:var(--accent);text-decoration:underline}
+        .answer-content table,.message-text table {
+            width:100%;border-collapse:collapse;margin:15px 0;
+            display:block;overflow-x:auto;font-size:12px;
+        }
+        .answer-content th,.answer-content td,
+        .message-text th,.message-text td {
+            padding:9px 11px;border:1px solid var(--border);
+            text-align:left;vertical-align:top;min-width:90px;
+        }
+        .answer-content th,.message-text th {
+            background:var(--surface-secondary);font-weight:750;
+        }
+        .answer-content code,.message-text code {
+            padding:2px 5px;border-radius:5px;background:var(--surface-secondary);
+            font-family:Consolas,Monaco,monospace;font-size:.9em;
+            overflow-wrap:anywhere;
+        }
+        .answer-content pre,.message-text pre {
+            margin:13px 0;padding:14px;overflow-x:auto;
+            border:1px solid var(--border);border-radius:9px;
+            background:var(--surface-secondary);line-height:1.6;
+        }
+        .answer-content pre code,.message-text pre code {
+            padding:0;background:transparent;border-radius:0;
+            white-space:pre;font-size:11px;
+        }
+        .answer-content mjx-container[display="true"],
+        .message-text mjx-container[display="true"] {
+            max-width:100%;overflow-x:auto;overflow-y:hidden;
+            padding:8px 0;
+        }
+        .answer-content img,.message-text img {max-width:100%;height:auto}
+
+        /* HIGHLIGHTS */
+
+        .highlights-list {display:grid;gap:10px;margin-top:17px}
+        .highlight-item {
+            display:flex;align-items:flex-start;gap:10px;padding:12px;
+            border-radius:9px;background:var(--background);
+            font-size:12px;line-height:1.65;min-width:0;
+        }
+        .highlight-dot {color:var(--accent);font-weight:900;flex-shrink:0}
+        .highlight-text {min-width:0;overflow-wrap:anywhere}
+        .highlight-text p {margin:0}
+        .highlight-text ul,.highlight-text ol {padding-left:20px}
+
+        /* SOURCES */
+
+        .sources-accordion {
+            margin-top:25px;border:1px solid var(--border);
+            border-radius:10px;overflow:hidden;background:var(--surface);
+        }
+        .sources-accordion summary {
+            min-height:58px;display:flex;align-items:center;
+            justify-content:space-between;gap:15px;padding:15px 17px;
+            cursor:pointer;list-style:none;user-select:none;transition:background .18s;
+        }
+        .sources-accordion summary::-webkit-details-marker {display:none}
+        .sources-accordion summary:hover {background:var(--surface-hover)}
+        .sources-heading {min-width:0}
+        .sources-title {display:block;font-size:13px;font-weight:730}
+        .sources-subtitle {
+            display:block;margin-top:4px;color:var(--text-muted);font-size:10px;
+        }
+        .sources-toggle {
+            width:28px;height:28px;flex-shrink:0;display:grid;
+            place-items:center;border:1px solid var(--border);
+            border-radius:7px;color:var(--text-secondary);
+            font-size:15px;transition:transform .2s;
+        }
+        .sources-accordion[open] .sources-toggle {transform:rotate(180deg)}
+        .sources-accordion[open] summary {border-bottom:1px solid var(--border)}
+        .sources-content {padding:16px}
+        .sources-list {display:grid;gap:12px}
+        .source-item {
+            border:1px solid var(--border);border-radius:9px;
+            padding:14px;background:var(--background);
+        }
+        .source-top {
+            display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;
+        }
+        .source-name {font-size:11px;font-weight:750;overflow-wrap:anywhere}
+        .source-reference {flex-shrink:0;color:var(--accent);font-size:10px;font-weight:700}
+        .source-text {
+            color:var(--text-secondary);font-size:11px;line-height:1.7;
+            white-space:pre-wrap;overflow-wrap:anywhere;
+        }
+
+        /* FOLLOW-UP CHAT */
+
+        .followup-panel {padding-bottom:17px}
+
+        .conversation-toolbar {
+            display:flex;align-items:flex-end;gap:12px;
+            margin-top:20px;padding:14px;
+            background:var(--background);
+            border:1px solid var(--border);border-radius:10px;
+        }
+        .conversation-toolbar .field {flex:1;min-width:0}
+        .conversation-toolbar .field label {
+            color:var(--text-secondary);
+            font-size:10px;letter-spacing:.6px;
+        }
+        .conversation-select {
+            width:100%;min-height:39px;padding:9px 11px;
+            border:1px solid var(--border);border-radius:8px;
+            background:var(--surface);color:var(--text-primary);
+            outline:none;font-size:12px;
+        }
+        .conversation-select:focus {border-color:var(--accent)}
+        .conversation-select:disabled {opacity:.6;cursor:not-allowed}
+        .new-conversation-button {min-height:39px;white-space:nowrap}
+        .delete-conversation-button {
+    min-height:39px;
+    white-space:nowrap;
+    color:var(--danger);
+    border-color:var(--border);
+}
+
+.delete-conversation-button:hover {
+    border-color:var(--danger);
+    color:var(--danger);
+    background:var(--surface-hover);
+}
+
+.delete-conversation-button:disabled {
+    opacity:.45;
+    cursor:not-allowed;
+}
+        .conversation-messages {display:grid;gap:17px;margin:22px 0}
+        .conversation-empty {
+            padding:22px 15px;text-align:center;
+            border:1px dashed var(--border);border-radius:9px;
+            color:var(--text-muted);font-size:12px;line-height:1.6;
+        }
+        .message {display:flex;gap:11px;align-items:flex-start}
+        .message.user {flex-direction:row-reverse}
+        .message-avatar {
+            flex:0 0 31px;height:31px;border-radius:10px;
+            display:grid;place-items:center;background:var(--accent-soft);
+            color:var(--accent);font-size:11px;font-weight:800;
+        }
+        .message.user .message-avatar {background:var(--accent);color:white}
+        .message-body {max-width:85%;min-width:0}
+        .message-role {font-size:10px;font-weight:750;margin-bottom:6px}
+        .message-text {
+            background:var(--background);border-radius:10px;
+            padding:12px 14px;font-size:12px;line-height:1.75;
+        }
+        .message.user .message-text {background:var(--accent-soft)}
+        .message.user .message-text {white-space:pre-wrap}
+        .message-text h1 {font-size:17px}
+        .message-text h2 {font-size:15px}
+        .message-text h3 {font-size:14px}
+        .message-text p {margin-bottom:10px}
+        .followup-form {
+            display:flex;gap:10px;align-items:flex-end;
+            border-top:1px solid var(--border);padding-top:17px;
+        }
+        .followup-form .field {flex:1}
+        .followup-form textarea {min-height:48px;max-height:130px;resize:vertical}
+        .conversation-note {
+            color:var(--text-muted);font-size:10px;margin-top:10px;line-height:1.5;
+        }
+
+        /* LOADING */
+
+        .loading-indicator {display:inline-flex;align-items:center;gap:8px}
+        .spinner {
+            width:14px;height:14px;border:2px solid var(--border);
+            border-top-color:var(--accent);border-radius:50%;
+            animation:spin .7s linear infinite;
+        }
+        @keyframes spin {to{transform:rotate(360deg)}}
+        .sidebar-overlay {display:none}
+
+        /* RESPONSIVE */
+
+        @media(max-width:1050px) {
+            .selection-grid {grid-template-columns:1fr}
+            .selection-grid .primary-button {width:100%}
+            .main-content {padding:30px 27px 45px}
+        }
+        @media(max-width:760px) {
+            .sidebar {transform:translateX(-100%)}
+            .sidebar.open {transform:translateX(0)}
+            .sidebar-overlay.show {
+                display:block;position:fixed;inset:0;z-index:25;
+                background:rgba(0,0,0,.4);
+            .delete-conversation-button {
+    width:100%;
+}
+            }
+            .main-content {margin-left:0;padding:22px 18px 35px}
+            .mobile-menu-button {display:grid}
+            .topbar {margin-bottom:28px}
+            .panel {padding:18px}
+            .form-actions {align-items:stretch;flex-direction:column}
+            .form-actions .primary-button {width:100%}
+            .upload-area,.upload-controls {align-items:stretch;flex-direction:column}
+            .file-input {max-width:100%}
+            .followup-form {flex-direction:column;align-items:stretch}
+            .followup-form .primary-button {width:100%}
+            .results-header {align-items:flex-start;flex-direction:column}
+            .results-meta {text-align:left}
+            .conversation-toolbar {align-items:stretch;flex-direction:column}
+            .new-conversation-button {width:100%}
+        }
+        @media(max-width:460px) {
+            .topbar {align-items:flex-start}
+            .theme-select {max-width:112px;font-size:11px}
+            .panel {padding:16px}
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <a href="/home" class="brand">
+        <div class="brand-logo">
+            <svg width="27" height="27" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="7" r="3.2" fill="#9874C5"/>
+                <circle cx="7" cy="23" r="3.2" fill="#9874C5"/>
+                <circle cx="25" cy="23" r="3.2" fill="#9874C5"/>
+                <circle cx="16" cy="17" r="3.5" fill="#B99AE5"/>
+                <path d="M16 10.5V13.5M13.5 19L9.5 21.5M18.5 19L22.5 21.5"
+                      stroke="#9874C5" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div>
+            <div class="brand-name">Info<span>Miner</span></div>
+            <div class="brand-caption">KNOWLEDGE DISCOVERY</div>
+        </div>
+    </a>
+
+    <nav class="navigation">
+        <a href="/home" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>
+            </svg>
+            Home
+        </a>
+        <a href="/saved-documents" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 3h11l4 4v14H5z"/><path d="M15 3v5h5M8 13h8M8 17h8"/>
+            </svg>
+            Saved Documents
+        </a>
+        <a href="/content-summarizer" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>
+            </svg>
+            Content Summarizer
+        </a>
+
+        <div class="nav-section">UPLOAD</div>
+
+        <a href="/document-analysis" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+            </svg>
+            Document Analysis
+        </a>
+        <a href="/compare-documents" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="8" height="16" rx="1.5"/>
+                <rect x="13" y="4" width="8" height="16" rx="1.5"/>
+                <path d="M6 8h2M6 12h2M16 8h2M16 12h2"/>
+            </svg>
+            Compare Documents
+        </a>
+
+        <div class="nav-section">INTELLIGENCE</div>
+
+        <a href="/similarity-explorer" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M8 10.5h5M10.5 8v5"/>
+            </svg>
+            Similarity Explorer
+        </a>
+        <a href="/research-analytics" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+            </svg>
+            Research Analytics
+        </a>
+
+        <div class="nav-section">PREFERENCES</div>
+
+        <a href="/settings" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.8-1L12.1 7h3l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2Z"/>
+            </svg>
+            Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <button class="account-trigger" id="accountTrigger"
+                type="button" aria-expanded="false" aria-controls="accountMenu">
+            <div class="avatar" id="sidebarAvatar">
+                {{ identity.name[0]|upper if identity.type == "user" and identity.name else "G" }}
+            </div>
+            <div class="account-details">
+                <div class="account-name" id="sidebarName">
+                    {{ identity.name if identity.type == "user" else "Guest Workspace" }}
+                </div>
+                <div class="account-type">
+                    {{ "Registered Account" if identity.type == "user" else "Guest Account" }}
+                </div>
+            </div>
+            <span class="account-chevron">⌄</span>
+        </button>
+
+        <div class="account-menu" id="accountMenu" hidden>
+            <div class="account-menu-info">
+                <strong id="menuName">
+                    {{ identity.name if identity.type == "user" else "Guest Workspace" }}
+                </strong>
+                <span>
+                    {{ "Registered Account" if identity.type == "user" else "Guest Account" }}
+                </span>
+            </div>
+            <div class="account-menu-divider"></div>
+
+            {% if identity.type == "user" %}
+            <button type="button" class="account-menu-action logout" id="logoutButton">
+                <span>↪</span> Log Out
+            </button>
+            {% else %}
+            <a href="/" class="account-menu-action">
+                <span>↗</span> Log In / Sign Up
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<main class="main-content">
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-button" id="mobileMenuButton"
+                    type="button" aria-label="Open navigation">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <div class="breadcrumb">Workspace / <strong>Document Analysis</strong></div>
+        </div>
+
+        <div class="topbar-actions">
+            <select class="theme-select" id="themeSelect" aria-label="Appearance">
+                <option value="system">Device Default</option>
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+            </select>
+        </div>
+    </header>
+
+    <section class="page-heading">
+        <div class="eyebrow">DOCUMENT INTELLIGENCE</div>
+        <h1>Document Analysis</h1>
+        <p class="page-description">
+            Explore your documents, uncover important findings and investigate
+            ideas through document-grounded analysis and follow-up conversations.
+        </p>
+    </section>
+
+    <section class="panel" id="uploadPanel">
+        <h2 class="panel-heading">Select a document</h2>
+        <p class="panel-description">
+            Choose an uploaded and processed document, or upload a new one to begin.
+        </p>
+
+        <div class="selection-grid">
+            <div class="field">
+                <label for="documentSelect">DOCUMENT</label>
+                <select id="documentSelect">
+                    <option value="">Loading documents...</option>
+                </select>
+            </div>
+            <button class="primary-button" id="analyzeButton" type="button">
+                Analyze Document →
+            </button>
+        </div>
+
+        <div class="upload-area">
+            <div class="upload-info">
+                <strong>Upload a new document</strong>
+                <span>Supported formats: PDF, DOCX and TXT.</span>
+            </div>
+            <div class="upload-controls">
+                <input class="file-input" type="file" id="uploadFile" accept=".pdf,.docx,.txt">
+                <button class="secondary-button" id="uploadButton" type="button">
+                    Upload Document
+                </button>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <span class="status-message" id="selectionStatus">
+                Select a processed document to begin.
+            </span>
+            <span class="status-message" id="uploadStatus"></span>
+        </div>
+    </section>
+
+    <section class="panel hidden" id="analysisResults">
+        <div class="results-header">
+            <div>
+                <h2>Analysis Results</h2>
+                <p class="panel-description" id="analysisDocumentName"></p>
+            </div>
+            <span class="results-meta" id="analysisMeta"></span>
+        </div>
+
+        <div>
+            <h3 class="panel-heading">Generated Analysis</h3>
+            <div class="answer-content" id="analysisAnswer"></div>
+        </div>
+
+        <div style="margin-top:25px;">
+            <h3 class="panel-heading">Key Highlights</h3>
+            <div class="highlights-list" id="highlightsList"></div>
+            <p class="panel-description hidden" id="noHighlights">
+                No separate highlights were returned for this analysis.
+            </p>
+        </div>
+
+        <details class="sources-accordion" id="sourcesAccordion">
+            <summary>
+                <span class="sources-heading">
+                    <span class="sources-title" id="sourcesTitle">Sources & Evidence</span>
+                    <span class="sources-subtitle" id="sourcesSubtitle">
+                        Retrieved passages used to support the generated response.
+                    </span>
+                </span>
+                <span class="sources-toggle" aria-hidden="true">⌄</span>
+            </summary>
+            <div class="sources-content">
+                <div class="sources-list" id="sourcesList"></div>
+                <p class="panel-description hidden" id="noSources">
+                    No source passages were returned.
+                </p>
+            </div>
+        </details>
+    </section>
+
+    <section class="panel followup-panel hidden" id="followupSection">
+        <h2 class="panel-heading">Continue the conversation</h2>
+        <p class="panel-description">
+            Ask follow-up questions about the selected document. Your previous
+            questions and answers will remain visible here.
+        </p>
+
+        <div class="conversation-toolbar">
+            <div class="field">
+                <label for="conversationSelect">SAVED CONVERSATIONS</label>
+                <select class="conversation-select" id="conversationSelect">
+                    <option value="">New conversation</option>
+                </select>
+            </div>
+            <button type="button"
+                    class="secondary-button new-conversation-button"
+                    id="newConversationButton">
+                + New Conversation
+            </button>
+            <button type="button"
+        class="secondary-button delete-conversation-button"
+        id="deleteConversationButton"
+        disabled>
+    Delete Conversation
+</button>
+        </div>
+
+        <div class="conversation-messages" id="conversationMessages">
+            <div class="conversation-empty">
+                Start a new conversation or select a saved conversation.
+            </div>
+        </div>
+
+        <form class="followup-form" id="followupForm">
+            <div class="field">
+                <label for="followupQuestion">YOUR MESSAGE</label>
+                <textarea id="followupQuestion" maxlength="2000"
+                          placeholder="Ask a follow-up question..." required></textarea>
+            </div>
+            <button class="primary-button" id="followupButton" type="submit">
+                Send →
+            </button>
+        </form>
+
+        <p class="conversation-note">
+            Answers are generated using the selected document and previous conversation context.
+        </p>
+        <p class="status-message" id="followupStatus" style="margin-top:10px;"></p>
+    </section>
+
+    <section class="panel empty-state" id="initialEmptyState">
+        <div class="empty-icon">⌕</div>
+        <h3>Your document insights start here</h3>
+        <p>
+            Select a processed document and click
+            <strong>Analyze Document</strong> to generate its analysis.
+        </p>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [["\\(", "\\)"], ["$", "$"]],
+            displayMath: [["\\[", "\\]"], ["$$", "$$"]],
+            processEscapes: true
+        },
+        options: {
+            skipHtmlTags: [
+                "script", "noscript", "style", "textarea", "pre", "code"
+            ]
+        },
+        startup: {
+            typeset: false
+        }
+    };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+<script>
+    const API_BASE = "";
+
+    const documentSelect = document.getElementById("documentSelect");
+    const analyzeButton = document.getElementById("analyzeButton");
+    const uploadFile = document.getElementById("uploadFile");
+    const uploadButton = document.getElementById("uploadButton");
+
+    const selectionStatus = document.getElementById("selectionStatus");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const followupStatus = document.getElementById("followupStatus");
+
+    const analysisResults = document.getElementById("analysisResults");
+    const initialEmptyState = document.getElementById("initialEmptyState");
+    const followupSection = document.getElementById("followupSection");
+
+    const analysisAnswer = document.getElementById("analysisAnswer");
+    const analysisMeta = document.getElementById("analysisMeta");
+    const analysisDocumentName = document.getElementById("analysisDocumentName");
+    const highlightsList = document.getElementById("highlightsList");
+    const sourcesList = document.getElementById("sourcesList");
+
+    const sourcesAccordion = document.getElementById("sourcesAccordion");
+    const sourcesTitle = document.getElementById("sourcesTitle");
+    const sourcesSubtitle = document.getElementById("sourcesSubtitle");
+
+    const conversationMessages = document.getElementById("conversationMessages");
+    const conversationSelect = document.getElementById("conversationSelect");
+    const newConversationButton = document.getElementById("newConversationButton");
+    const deleteConversationButton =
+    document.getElementById("deleteConversationButton");
+
+    const followupForm = document.getElementById("followupForm");
+    const followupQuestion = document.getElementById("followupQuestion");
+    const followupButton = document.getElementById("followupButton");
+
+    let documents = [];
+    let selectedDocumentId = null;
+    let conversationId = null;
+    let conversationHistory = [];
+    let conversations = [];
+    let requestInProgress = false;
+
+    const DEFAULT_TOP_K = 10;
+    const DEFAULT_MAX_SENTENCES = 10;
+
+    const INITIAL_ANALYSIS_QUERY =
+        "Provide a comprehensive analysis of this document. Explain its main subject, " +
+        "important concepts, key arguments, methodology, major findings, conclusions, " +
+        "and limitations where applicable. Organize the response clearly and ground " +
+        "the analysis in the document.";
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function normalizeMarkdown(value) {
+        return String(value ?? "")
+            .replace(/\\r\\n/g, "\n")
+            .replace(/\\n/g, "\n")
+            .replace(/\\r/g, "\n")
+            .replace(/\\([#*_`~()[\]{}>])/g, "$1")
+            .replace(/&amp;#(x[0-9a-f]+|\d+);/gi, "&#$1;");
+    }
+
+    function renderMarkdown(value) {
+        const markdown = normalizeMarkdown(value);
+
+        if (!window.marked || !window.DOMPurify) {
+            return escapeHTML(markdown).replace(/\n/g, "<br>");
+        }
+
+        const html = window.marked.parse(markdown, {
+            gfm: true,
+            breaks: true
+        });
+
+        return window.DOMPurify.sanitize(html, {
+            USE_PROFILES: { html: true }
+        });
+    }
+
+    function typesetMath(element) {
+        if (!element || !window.MathJax?.typesetPromise) return;
+
+        if (window.MathJax.typesetClear) {
+            window.MathJax.typesetClear([element]);
+        }
+
+        window.MathJax.typesetPromise([element]).catch(error => {
+            console.warn("MathJax rendering failed:", error);
+        });
+    }
+
+    async function apiRequest(url, options = {}) {
+        const headers = { ...(options.headers || {}) };
+
+        if (options.body && !(options.body instanceof FormData)) {
+            headers["Content-Type"] = "application/json";
+        }
+
+        const response = await fetch(API_BASE + url, {
+            credentials: "same-origin",
+            ...options,
+            headers
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401 || response.status === 403) {
+            if (url === "/auth/me") {
+                window.location.replace("/");
+            }
+        }
+
+        if (!response.ok) {
+            const detail = data.detail || data.message ||
+                `Request failed (${response.status})`;
+
+            throw new Error(
+                typeof detail === "string" ? detail : JSON.stringify(detail)
+            );
+        }
+
+        return data;
+    }
+
+    function setStatus(element, message, type = "") {
+        element.textContent = message;
+        element.className = "status-message" + (type ? " " + type : "");
+    }
+
+    function setBusy(button, busy, normalLabel, busyLabel) {
+        button.disabled = busy;
+        button.innerHTML = busy
+            ? `<span class="loading-indicator"><span class="spinner"></span>${busyLabel}</span>`
+            : normalLabel;
+    }
+
+    function getSelectedDocument() {
+        return documents.find(
+            item => String(item.id) === String(documentSelect.value)
+        );
+    }
+
+    function getConversationId(item) {
+        return item?.conversation_id ?? item?.id ?? null;
+    }
+
+    function getConversationTitle(item) {
+        return item?.title || item?.name || "Untitled conversation";
+    }
+
+    function renderConversationPlaceholder(message) {
+        conversationMessages.innerHTML = "";
+
+        const empty = document.createElement("div");
+        empty.className = "conversation-empty";
+        empty.textContent = message;
+
+        conversationMessages.appendChild(empty);
+    }
+
+    function clearConversationMessages(message = "Start a new conversation.") {
+        conversationHistory = [];
+        conversationMessages.innerHTML = "";
+        renderConversationPlaceholder(message);
+    }
+
+    function resetAnalysis() {
+        selectedDocumentId = null;
+        conversationId = null;
+        conversationHistory = [];
+        conversations = [];
+
+        analysisResults.classList.add("hidden");
+        followupSection.classList.add("hidden");
+        initialEmptyState.classList.remove("hidden");
+
+        conversationMessages.innerHTML = "";
+        conversationSelect.innerHTML =
+            '<option value="">New conversation</option>';
+
+        analysisAnswer.innerHTML = "";
+        highlightsList.innerHTML = "";
+        sourcesList.innerHTML = "";
+
+        sourcesAccordion.open = false;
+        sourcesTitle.textContent = "Sources & Evidence";
+        sourcesSubtitle.textContent =
+            "Retrieved passages used to support the generated response.";
+
+        document.getElementById("noHighlights").classList.add("hidden");
+        document.getElementById("noSources").classList.add("hidden");
+
+        setStatus(followupStatus, "");
+    }
+
+    async function loadDocuments(preferredDocumentId = null) {
+        documentSelect.innerHTML =
+            '<option value="">Loading documents...</option>';
+
+        try {
+            const data = await apiRequest("/documents?limit=500&offset=0");
+
+            documents = (data.documents || []).filter(
+                item => item.processing_status === "processed"
+            );
+
+            documentSelect.innerHTML =
+                '<option value="">Choose a document</option>';
+
+            documents.forEach(item => {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = item.filename;
+                documentSelect.appendChild(option);
+            });
+
+            if (!documents.length) {
+                documentSelect.innerHTML =
+                    '<option value="">No processed documents available</option>';
+
+                setStatus(
+                    selectionStatus,
+                    "Upload and process a document before starting analysis."
+                );
+                return;
+            }
+
+            if (preferredDocumentId != null) {
+                const uploadedDocument = documents.find(
+                    item => String(item.id) === String(preferredDocumentId)
+                );
+
+                if (uploadedDocument) {
+                    documentSelect.value = String(uploadedDocument.id);
+                    setStatus(
+                        selectionStatus,
+                        `Selected: ${uploadedDocument.filename}`,
+                        "success"
+                    );
+                    return;
+                }
+            }
+
+            setStatus(
+                selectionStatus,
+                `${documents.length} processed document(s) available.`
+            );
+
+        } catch (error) {
+            documentSelect.innerHTML =
+                '<option value="">Unable to load documents</option>';
+            setStatus(selectionStatus, error.message, "error");
+        }
+    }
+
+    async function uploadDocument() {
+        const file = uploadFile.files[0];
+
+        if (!file) {
+            setStatus(uploadStatus, "Please choose a file first.", "error");
+            return;
+        }
+
+        const allowedExtensions = [".pdf", ".docx", ".txt"];
+        const extension = "." + file.name.split(".").pop().toLowerCase();
+
+        if (!allowedExtensions.includes(extension)) {
+            setStatus(
+                uploadStatus,
+                "Only PDF, DOCX and TXT files are supported.",
+                "error"
+            );
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        uploadButton.disabled = true;
+        uploadButton.innerHTML =
+            '<span class="loading-indicator"><span class="spinner"></span>Uploading...</span>';
+
+        setStatus(uploadStatus, "Uploading and processing your document...");
+
+        try {
+            const data = await apiRequest("/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const uploadedId = data.document_id ?? data.id;
+            const status = String(data.processing_status || "").toLowerCase();
+
+            uploadFile.value = "";
+            await loadDocuments(uploadedId);
+
+            if (
+                uploadedId != null &&
+                String(documentSelect.value) === String(uploadedId)
+            ) {
+                setStatus(
+                    uploadStatus,
+                    "Document uploaded and ready for analysis.",
+                    "success"
+                );
+            } else if (status && status !== "processed") {
+                setStatus(
+                    uploadStatus,
+                    "Upload received. The document is still processing. Refresh the document list shortly.",
+                    "success"
+                );
+            } else {
+                setStatus(
+                    uploadStatus,
+                    data.message || "Upload completed. Check the document list.",
+                    "success"
+                );
+            }
+
+        } catch (error) {
+            setStatus(uploadStatus, error.message, "error");
+        } finally {
+            uploadButton.disabled = false;
+            uploadButton.textContent = "Upload Document";
+        }
+    }
+
+    function normalizeSource(source, index) {
+        if (typeof source === "string") {
+            return {
+                filename: "Source " + (index + 1),
+                content: source,
+                reference: ""
+            };
+        }
+
+        source = source || {};
+
+        return {
+            filename:
+                source.filename ||
+                source.document_name ||
+                source.source ||
+                "Source " + (index + 1),
+
+            content:
+                source.content ||
+                source.text ||
+                source.passage ||
+                source.chunk ||
+                source.excerpt ||
+                "",
+
+            reference:
+                source.page_number != null
+                    ? "Page " + source.page_number
+                    : source.page != null
+                        ? "Page " + source.page
+                        : source.chunk_index != null
+                            ? "Passage " + (Number(source.chunk_index) + 1)
+                            : source.reference || ""
+        };
+    }
+
+    function renderHighlights(highlights) {
+        highlightsList.innerHTML = "";
+
+        const items = Array.isArray(highlights) ? highlights : [];
+
+        document.getElementById("noHighlights").classList.toggle(
+            "hidden",
+            items.length > 0
+        );
+
+        items.forEach(item => {
+            const text = typeof item === "string"
+                ? item
+                : item.text || item.content || item.highlight || JSON.stringify(item);
+
+            const element = document.createElement("div");
+            element.className = "highlight-item";
+
+            const dot = document.createElement("span");
+            dot.className = "highlight-dot";
+            dot.textContent = "✦";
+
+            const content = document.createElement("div");
+            content.className = "highlight-text";
+            content.innerHTML = renderMarkdown(text);
+
+            element.append(dot, content);
+            highlightsList.appendChild(element);
+
+            typesetMath(content);
+        });
+    }
+
+    function renderSources(sources) {
+        sourcesList.innerHTML = "";
+
+        const items = Array.isArray(sources) ? sources : [];
+
+        document.getElementById("noSources").classList.toggle(
+            "hidden",
+            items.length > 0
+        );
+
+        sourcesTitle.textContent = `Sources & Evidence (${items.length})`;
+
+        sourcesSubtitle.textContent = items.length
+            ? `${items.length} retrieved passage(s) used to support the response.`
+            : "No source passages were returned.";
+
+        items.forEach((source, index) => {
+            const item = normalizeSource(source, index);
+            const element = document.createElement("div");
+
+            element.className = "source-item";
+            element.innerHTML = `
+                <div class="source-top">
+                    <span class="source-name">${escapeHTML(item.filename)}</span>
+                    <span class="source-reference">${escapeHTML(item.reference)}</span>
+                </div>
+                <div class="source-text">${escapeHTML(
+                    item.content || "Passage text unavailable in the response."
+                )}</div>
+            `;
+
+            sourcesList.appendChild(element);
+        });
+    }
+
+    function renderAnalysis(data, selectedDocument) {
+        analysisResults.classList.remove("hidden");
+        followupSection.classList.remove("hidden");
+        initialEmptyState.classList.add("hidden");
+
+        analysisDocumentName.textContent = selectedDocument.filename;
+
+        analysisAnswer.innerHTML = renderMarkdown(
+            data.answer || "No analysis response was returned."
+        );
+
+        typesetMath(analysisAnswer);
+
+        analysisMeta.textContent =
+            `${data.total_passages_retrieved ?? 0} passages retrieved · ` +
+            `${data.total_search_queries ?? 0} search queries`;
+
+        renderHighlights(data.key_highlights);
+        renderSources(data.sources);
+
+        sourcesAccordion.open = false;
+    }
+
+    function addMessage(role, content) {
+        const isUser = role === "user";
+
+        const message = document.createElement("div");
+        message.className = "message " + (isUser ? "user" : "assistant");
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = isUser ? "U" : "I";
+
+        const body = document.createElement("div");
+        body.className = "message-body";
+
+        const roleLabel = document.createElement("div");
+        roleLabel.className = "message-role";
+        roleLabel.textContent = isUser ? "You" : "InfoMiner";
+
+        const messageText = document.createElement("div");
+        messageText.className = "message-text";
+
+        if (isUser) {
+            messageText.textContent = String(content ?? "");
+        } else {
+            messageText.innerHTML = renderMarkdown(content);
+        }
+
+        body.append(roleLabel, messageText);
+        message.append(avatar, body);
+
+        conversationMessages.appendChild(message);
+
+        if (!isUser) {
+            typesetMath(messageText);
+        }
+
+        message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function normalizeConversationMessages(messages) {
+        if (!Array.isArray(messages)) return [];
+
+        return messages
+            .filter(message => {
+                const role = String(message?.role || "").toLowerCase();
+                return (
+                    (role === "user" || role === "assistant") &&
+                    typeof message?.content === "string"
+                );
+            })
+            .map(message => ({
+                role: String(message.role).toLowerCase(),
+                content: message.content
+            }));
+    }
+
+    function renderConversationHistory(messages) {
+        conversationMessages.innerHTML = "";
+
+        if (!messages.length) {
+            renderConversationPlaceholder(
+                "This conversation is empty. Ask your first follow-up question."
+            );
+            return;
+        }
+
+        messages.forEach(message => {
+            addMessage(message.role, message.content);
+        });
+    }
+
+    function renderConversationOptions(activeId = conversationId) {
+    conversationSelect.innerHTML = "";
+
+    const newOption = document.createElement("option");
+    newOption.value = "";
+    newOption.textContent = "New conversation";
+    conversationSelect.appendChild(newOption);
+
+    conversations.forEach(item => {
+        const id = getConversationId(item);
+        if (id == null) return;
+
+        const option = document.createElement("option");
+        option.value = String(id);
+        option.textContent = getConversationTitle(item);
+
+        conversationSelect.appendChild(option);
+    });
+
+    conversationSelect.value =
+        activeId != null ? String(activeId) : "";
+
+    deleteConversationButton.disabled =
+        activeId == null ||
+        !conversations.some(
+            item => String(getConversationId(item)) === String(activeId)
+        );
+}
+
+    async function loadConversations(documentId, preferredConversationId = conversationId) {
+        if (!documentId) {
+            conversations = [];
+            renderConversationOptions(null);
+            return;
+        }
+
+        try {
+            const query = new URLSearchParams({
+                document_id: String(documentId),
+                conversation_type: "document_analysis"
+            });
+
+            const data = await apiRequest(`/conversations?${query.toString()}`);
+
+            const items = Array.isArray(data)
+                ? data
+                : data.conversations || data.items || [];
+
+            conversations = items.filter(item => {
+                const ids = item.document_ids || item.documents || [];
+                return !Array.isArray(ids) ||
+                    ids.length === 0 ||
+                    ids.some(id => String(id) === String(documentId));
+            });
+
+            renderConversationOptions(preferredConversationId);
+
+        } catch (error) {
+            console.error("Unable to load saved conversations:", error);
+            setStatus(
+                followupStatus,
+                "Unable to load saved conversations: " + error.message,
+                "error"
+            );
+        }
+    }
+
+    async function restoreConversation(id) {
+        if (!id || !selectedDocumentId || requestInProgress) return;
+
+        requestInProgress = true;
+        conversationSelect.disabled = true;
+        newConversationButton.disabled = true;
+
+        setStatus(followupStatus, "Restoring saved conversation...");
+
+        try {
+            const data = await apiRequest(
+                `/conversations/${encodeURIComponent(id)}`
+            );
+
+            const conversation = data.conversation || data;
+            const returnedId = getConversationId(conversation) ?? id;
+
+            const documentIds =
+                conversation.document_ids ||
+                conversation.documents ||
+                [];
+
+            if (
+                Array.isArray(documentIds) &&
+                documentIds.length &&
+                !documentIds.some(
+                    documentId => String(documentId) === String(selectedDocumentId)
+                )
+            ) {
+                throw new Error(
+                    "This conversation does not belong to the selected document."
+                );
+            }
+
+            conversationId = returnedId;
+
+            conversationHistory = normalizeConversationMessages(
+                conversation.messages || data.messages || []
+            );
+
+            renderConversationHistory(conversationHistory);
+            renderConversationOptions(conversationId);
+
+            setStatus(
+                followupStatus,
+                "Saved conversation restored.",
+                "success"
+            );
+
+        } catch (error) {
+            setStatus(followupStatus, error.message, "error");
+            await loadConversations(selectedDocumentId, null);
+        } finally {
+            requestInProgress = false;
+            conversationSelect.disabled = false;
+            newConversationButton.disabled = false;
+        }
+    }
+
+    async function createNewConversation() {
+        if (!selectedDocumentId || requestInProgress) return;
+
+        requestInProgress = true;
+        newConversationButton.disabled = true;
+        conversationSelect.disabled = true;
+
+        setStatus(followupStatus, "Creating a new conversation...");
+
+        try {
+            const data = await apiRequest("/conversations", {
+                method: "POST",
+                body: JSON.stringify({
+                    conversation_type: "document_analysis",
+                    title: "New conversation",
+                    document_ids: [Number(selectedDocumentId)]
+                })
+            });
+
+            const createdConversation =
+                data.conversation || data;
+
+            const newId =
+                data.conversation_id ??
+                data.id ??
+                createdConversation.conversation_id ??
+                createdConversation.id;
+
+            if (newId == null) {
+                throw new Error(
+                    "The server created a conversation but did not return its ID."
+                );
+            }
+
+            conversationId = newId;
+            conversationHistory = [];
+
+            renderConversationPlaceholder(
+                "New conversation created. Ask your first follow-up question."
+            );
+
+            await loadConversations(selectedDocumentId, conversationId);
+
+            setStatus(
+                followupStatus,
+                "New conversation created.",
+                "success"
+            );
+
+            followupQuestion.focus();
+
+        } catch (error) {
+            setStatus(followupStatus, error.message, "error");
+        } finally {
+            requestInProgress = false;
+            newConversationButton.disabled = false;
+            conversationSelect.disabled = false;
+        }
+    }
+    async function deleteSavedConversation() {
+    if (!conversationId || requestInProgress) return;
+
+    const conversationToDelete = conversationId;
+
+    const selectedConversation = conversations.find(
+        item =>
+            String(getConversationId(item)) ===
+            String(conversationToDelete)
+    );
+
+    const title = selectedConversation
+        ? getConversationTitle(selectedConversation)
+        : "this conversation";
+
+    const confirmed = confirm(
+        `Delete "${title}"?\n\nThis will permanently delete its saved messages. This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    requestInProgress = true;
+
+    deleteConversationButton.disabled = true;
+    newConversationButton.disabled = true;
+    conversationSelect.disabled = true;
+
+    setStatus(followupStatus, "Deleting conversation...");
+
+    try {
+        await apiRequest(
+            `/conversations/${encodeURIComponent(conversationToDelete)}`,
+            { method: "DELETE" }
+        );
+
+        conversations = conversations.filter(
+            item =>
+                String(getConversationId(item)) !==
+                String(conversationToDelete)
+        );
+
+        conversationId = null;
+        conversationHistory = [];
+
+        renderConversationOptions(null);
+
+        renderConversationPlaceholder(
+            "Conversation deleted. Start a new conversation or select another saved conversation."
+        );
+
+        setStatus(
+            followupStatus,
+            "Conversation deleted successfully.",
+            "success"
+        );
+
+    } catch (error) {
+        setStatus(
+            followupStatus,
+            "Unable to delete conversation: " + error.message,
+            "error"
+        );
+
+        renderConversationOptions(conversationId);
+
+    } finally {
+        requestInProgress = false;
+
+        newConversationButton.disabled = false;
+        conversationSelect.disabled = false;
+
+        deleteConversationButton.disabled = !conversationId;
+    }
+}
+
+    async function runAnalysis() {
+        if (requestInProgress) return;
+
+        const selectedDocument = getSelectedDocument();
+
+        if (!selectedDocument) {
+            setStatus(
+                selectionStatus,
+                "Please select a processed document.",
+                "error"
+            );
+            return;
+        }
+
+        requestInProgress = true;
+
+        setBusy(
+            analyzeButton,
+            true,
+            "Analyze Document →",
+            "Analyzing document..."
+        );
+
+        setStatus(
+            selectionStatus,
+            "Retrieving relevant passages and generating document analysis..."
+        );
+
+        resetAnalysis();
+
+        try {
+            const data = await apiRequest("/document-analysis", {
+                method: "POST",
+                body: JSON.stringify({
+                    document_id: Number(selectedDocument.id),
+                    query: INITIAL_ANALYSIS_QUERY,
+                    top_k: DEFAULT_TOP_K,
+                    max_sentences: DEFAULT_MAX_SENTENCES
+                })
+            });
+
+            selectedDocumentId = Number(selectedDocument.id);
+
+            // Initial analysis is deliberately not part of a follow-up conversation.
+            conversationId = null;
+            conversationHistory = [];
+
+            renderAnalysis(data, selectedDocument);
+            clearConversationMessages(
+                "Select a saved conversation or start a new conversation."
+            );
+
+            await loadConversations(selectedDocumentId, null);
+
+            setStatus(
+                selectionStatus,
+                "Analysis completed successfully.",
+                "success"
+            );
+
+        } catch (error) {
+            resetAnalysis();
+            setStatus(selectionStatus, error.message, "error");
+        } finally {
+            requestInProgress = false;
+            setBusy(analyzeButton, false, "Analyze Document →", "");
+        }
+    }
+
+    async function sendFollowup(event) {
+        event.preventDefault();
+
+        if (requestInProgress) return;
+
+        const question = followupQuestion.value.trim();
+
+        if (!selectedDocumentId) {
+            setStatus(
+                followupStatus,
+                "Run an initial analysis before asking follow-up questions.",
+                "error"
+            );
+            return;
+        }
+
+        if (!question) {
+            followupQuestion.focus();
+            return;
+        }
+
+        if (question.length > 2000) {
+            setStatus(
+                followupStatus,
+                "Your question cannot exceed 2,000 characters.",
+                "error"
+            );
+            return;
+        }
+
+        const historyForRequest = conversationHistory
+    .map(message => ({
+        role: message.role,
+        content: String(message.content || "")
+    }));
+        requestInProgress = true;
+
+        setBusy(followupButton, true, "Send →", "Thinking...");
+        setStatus(followupStatus, "Finding relevant passages...");
+
+        try {
+            const data = await apiRequest("/document-analysis/follow-up", {
+                method: "POST",
+                body: JSON.stringify({
+                    document_id: selectedDocumentId,
+                    question: question,
+                    top_k: DEFAULT_TOP_K,
+                    conversation_id: conversationId,
+                    conversation_history: historyForRequest
+                })
+            });
+
+            conversationId = data.conversation_id ?? conversationId;
+
+            const answer = data.answer || "No answer was returned.";
+
+            conversationHistory.push(
+                { role: "user", content: question },
+                { role: "assistant", content: answer }
+            );
+
+            // Remove the empty-state placeholder before adding messages.
+            const emptyMessage =
+                conversationMessages.querySelector(".conversation-empty");
+
+            if (emptyMessage) {
+                emptyMessage.remove();
+            }
+
+            addMessage("user", question);
+            addMessage("assistant", answer);
+
+            if (Array.isArray(data.key_highlights)) {
+                renderHighlights(data.key_highlights);
+            }
+
+            if (Array.isArray(data.sources)) {
+                renderSources(data.sources);
+            }
+
+            followupQuestion.value = "";
+
+            // The backend may create a conversation on the first follow-up.
+            // Refresh the list so the newly created conversation is selectable.
+            await loadConversations(selectedDocumentId, conversationId);
+
+            setStatus(
+                followupStatus,
+                "Follow-up answered successfully.",
+                "success"
+            );
+
+        } catch (error) {
+            setStatus(followupStatus, error.message, "error");
+        } finally {
+            requestInProgress = false;
+            setBusy(followupButton, false, "Send →", "");
+        }
+    }
+
+    /* MAIN ACTIONS */
+
+    analyzeButton.addEventListener("click", runAnalysis);
+    uploadButton.addEventListener("click", uploadDocument);
+    followupForm.addEventListener("submit", sendFollowup);
+    deleteConversationButton.addEventListener(
+    "click",
+    deleteSavedConversation
+);
+
+    newConversationButton.addEventListener("click", createNewConversation);
+
+    conversationSelect.addEventListener("change", async () => {
+        const selectedId = conversationSelect.value;
+
+        if (!selectedId) {
+            conversationId = null;
+            clearConversationMessages(
+                "New conversation selected. Ask your first follow-up question."
+            );
+            setStatus(followupStatus, "");
+            return;
+        }
+
+        await restoreConversation(selectedId);
+    });
+
+    documentSelect.addEventListener("change", () => {
+        resetAnalysis();
+
+        const selected = getSelectedDocument();
+
+        setStatus(
+            selectionStatus,
+            selected
+                ? `Selected: ${selected.filename}. Click Analyze Document to begin.`
+                : "Select a processed document to begin."
+        );
+    });
+
+    /* THEME */
+
+    const themeSelect = document.getElementById("themeSelect");
+
+    function applyTheme(theme) {
+        const validThemes = ["system", "light", "dark"];
+
+        if (!validThemes.includes(theme)) {
+            theme = "system";
+        }
+
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("infominer-theme", theme);
+        themeSelect.value = theme;
+    }
+
+    applyTheme(localStorage.getItem("infominer-theme") || "system");
+
+    themeSelect.addEventListener("change", () => {
+        applyTheme(themeSelect.value);
+    });
+
+    /* ACCOUNT MENU */
+
+    const accountTrigger = document.getElementById("accountTrigger");
+    const accountMenu = document.getElementById("accountMenu");
+
+    function closeAccountMenu() {
+        accountMenu.hidden = true;
+        accountTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    accountTrigger.addEventListener("click", event => {
+        event.stopPropagation();
+
+        const open = accountMenu.hidden;
+        accountMenu.hidden = !open;
+        accountTrigger.setAttribute("aria-expanded", String(open));
+    });
+
+    accountMenu.addEventListener("click", event => event.stopPropagation());
+    document.addEventListener("click", closeAccountMenu);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeAccountMenu();
+        }
+    });
+
+    /* MOBILE SIDEBAR */
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    document.getElementById("mobileMenuButton").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("show");
+    });
+
+    overlay.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    });
+
+    /* ACCOUNT DETAILS */
+
+    async function loadAccountDetails() {
+        try {
+            const response = await fetch("/auth/me", {
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.replace("/");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load account details.");
+            }
+
+            const data = await response.json();
+            const user = data.user || {};
+            const isUser = data.account_type === "user";
+
+            const name = isUser
+                ? (user.name || "User")
+                : "Guest Workspace";
+
+            const initial = name.charAt(0).toUpperCase();
+
+            document.getElementById("sidebarName").textContent = name;
+            document.getElementById("menuName").textContent = name;
+            document.getElementById("sidebarAvatar").textContent = initial;
+
+        } catch (error) {
+            // Keep the server-rendered identity as fallback.
+        }
+    }
+
+    /* LOG OUT */
+
+    const logoutButton = document.getElementById("logoutButton");
+
+    logoutButton?.addEventListener("click", async () => {
+        if (!confirm("Are you sure you want to log out?")) return;
+
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Logging out...";
+
+        try {
+            const response = await fetch("/auth/logout", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to log out. Please try again.");
+            }
+
+            window.location.replace("/");
+
+        } catch (error) {
+            alert(error.message);
+            logoutButton.disabled = false;
+            logoutButton.innerHTML = "<span>↪</span> Log Out";
+        }
+    });
+
+    /* INITIAL PAGE LOAD */
+
+    loadDocuments();
+    loadAccountDetails();
+</script>
+
+</body>
+</html>

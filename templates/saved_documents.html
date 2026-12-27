@@ -1,0 +1,1345 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7651A8">
+    <title>Saved Documents | InfoMiner</title>
+
+    <script>
+        (() => {
+            document.documentElement.dataset.theme =
+                localStorage.getItem("infominer-theme") || "system";
+        })();
+    </script>
+
+    <style>
+        :root {
+            color-scheme: light;
+            --accent:#7651A8; --accent-hover:#62408F;
+            --accent-soft:#F3EEFA; --accent-border:#E8DDF5;
+            --background:#F8F7FA; --surface:#FFFFFF;
+            --surface-secondary:#F5F3F7; --surface-hover:#F3EFF8;
+            --text-primary:#211D26; --text-secondary:#716B78;
+            --text-muted:#96909D; --border:#EAE6EE;
+            --shadow:0 3px 16px rgba(32,20,45,.035);
+            --success:#26845A; --success-soft:#EAF6EF;
+            --warning:#A66B20; --warning-soft:#FBF2E5;
+            --danger:#B84A55; --sidebar-width:255px;
+        }
+
+        html[data-theme="dark"] {
+            color-scheme:dark;
+            --accent:#B99AE5; --accent-hover:#C9ADEE;
+            --accent-soft:#30253F; --accent-border:#49365F;
+            --background:#17151B; --surface:#211E26;
+            --surface-secondary:#29252F; --surface-hover:#302A39;
+            --text-primary:#F2EFF5; --text-secondary:#B9B2C1;
+            --text-muted:#91899B; --border:#393440;
+            --shadow:0 3px 16px rgba(0,0,0,.12);
+            --success:#75C99B; --success-soft:#20392D;
+            --warning:#E5B66F; --warning-soft:#403323;
+            --danger:#EF929B;
+        }
+
+        @media(prefers-color-scheme:dark) {
+            html[data-theme="system"] {
+                color-scheme:dark;
+                --accent:#B99AE5; --accent-hover:#C9ADEE;
+                --accent-soft:#30253F; --accent-border:#49365F;
+                --background:#17151B; --surface:#211E26;
+                --surface-secondary:#29252F; --surface-hover:#302A39;
+                --text-primary:#F2EFF5; --text-secondary:#B9B2C1;
+                --text-muted:#91899B; --border:#393440;
+                --shadow:0 3px 16px rgba(0,0,0,.12);
+                --success:#75C99B; --success-soft:#20392D;
+                --warning:#E5B66F; --warning-soft:#403323;
+                --danger:#EF929B;
+            }
+        }
+
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            min-height:100vh;background:var(--background);
+            color:var(--text-primary);
+            font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+            font-size:14px;transition:background .2s,color .2s
+        }
+        button,a,input,select{font:inherit}
+        button{color:inherit}
+        a{color:inherit;text-decoration:none}
+
+        /* SIDEBAR */
+        .sidebar{
+            position:fixed;inset:0 auto 0 0;z-index:30;
+            width:var(--sidebar-width);display:flex;flex-direction:column;
+            padding:25px 17px 18px;background:var(--surface);
+            border-right:1px solid var(--border)
+        }
+        .brand{
+            display:flex;align-items:center;gap:11px;
+            padding:0 9px;margin-bottom:36px
+        }
+        .brand-logo{
+            width:43px;height:43px;display:grid;place-items:center;
+            border-radius:13px;background:var(--accent-soft);
+            border:1px solid var(--accent-border)
+        }
+        .brand-name{font-size:22px;font-weight:780;letter-spacing:-.8px}
+        .brand-name span{color:var(--accent)}
+        .brand-caption{
+            margin-top:3px;font-size:9px;font-weight:700;
+            letter-spacing:1.1px;color:var(--text-muted)
+        }
+        .navigation{flex:1;overflow-y:auto}
+        .nav-item{
+            min-height:43px;display:flex;align-items:center;gap:12px;
+            padding:0 12px;margin-bottom:5px;border-radius:9px;
+            color:var(--text-secondary);font-size:13px;font-weight:550;
+            transition:.18s
+        }
+        .nav-item svg{width:18px;height:18px;flex-shrink:0;stroke:currentColor}
+        .nav-item:hover{background:var(--surface-hover);color:var(--accent)}
+        .nav-item.active{
+            background:var(--accent-soft);color:var(--accent);font-weight:700
+        }
+        .nav-section{
+            margin:27px 0 10px;padding:0 12px;color:var(--text-muted);
+            font-size:10px;font-weight:750;letter-spacing:1.3px
+        }
+        .sidebar-bottom{padding-top:15px;border-top:1px solid var(--border)}
+        .account-trigger{
+            width:100%;display:flex;align-items:center;gap:11px;
+            padding:10px 8px;border:0;border-radius:9px;
+            background:transparent;text-align:left;cursor:pointer
+        }
+        .account-trigger:hover,.account-trigger[aria-expanded="true"]{
+            background:var(--surface-hover)
+        }
+        .avatar{
+            width:37px;height:37px;display:grid;place-items:center;
+            flex-shrink:0;border-radius:50%;background:var(--accent-soft);
+            color:var(--accent);font-weight:750
+        }
+        .account-details{min-width:0;flex:1}
+        .account-name{
+            max-width:145px;overflow:hidden;text-overflow:ellipsis;
+            white-space:nowrap;font-size:12px;font-weight:700
+        }
+        .account-type{margin-top:3px;color:var(--text-muted);font-size:11px}
+        .account-chevron{color:var(--text-muted);font-size:17px}
+        .account-trigger[aria-expanded="true"] .account-chevron{
+            transform:rotate(180deg)
+        }
+        .account-menu{
+            margin:5px 0 7px;padding:8px;border:1px solid var(--border);
+            border-radius:10px;background:var(--surface);box-shadow:var(--shadow)
+        }
+        .account-menu[hidden]{display:none}
+        .account-menu-info{padding:8px 9px 11px}
+        .account-menu-info strong{display:block;font-size:12px}
+        .account-menu-info span{
+            display:block;margin-top:4px;color:var(--text-muted);font-size:11px
+        }
+        .account-menu-divider{height:1px;background:var(--border);margin:3px 0 6px}
+        .account-menu-action{
+            width:100%;display:flex;align-items:center;gap:10px;
+            padding:10px 9px;border:0;border-radius:7px;
+            background:transparent;color:var(--text-secondary);
+            font-size:12px;text-align:left;cursor:pointer
+        }
+        .account-menu-action:hover{background:var(--surface-hover);color:var(--accent)}
+        .account-menu-action.logout:hover{color:var(--danger)}
+
+        /* MAIN */
+        .main-content{
+            min-height:100vh;margin-left:var(--sidebar-width);
+            padding:32px 42px 55px;max-width:1700px
+        }
+        .topbar{
+            display:flex;justify-content:space-between;align-items:center;
+            gap:20px;margin-bottom:30px
+        }
+        .topbar-left{display:flex;align-items:center;gap:12px}
+        .page-title{font-size:25px;font-weight:760;letter-spacing:-.8px}
+        .page-subtitle{margin-top:6px;color:var(--text-secondary);font-size:13px}
+        .topbar-actions{display:flex;align-items:center;gap:10px}
+        .theme-select{
+            height:39px;padding:0 11px;border:1px solid var(--border);
+            border-radius:9px;background:var(--surface);
+            color:var(--text-secondary);outline:none;font-size:12px
+        }
+        .mobile-menu-button{
+            display:none;width:39px;height:39px;place-items:center;
+            border:1px solid var(--border);border-radius:9px;
+            background:var(--surface);cursor:pointer
+        }
+        .mobile-menu-button svg{width:19px;height:19px;stroke:currentColor}
+
+        /* PAGE INTRO */
+        .intro{
+            padding:27px 30px;margin-bottom:25px;
+            border:1px solid var(--accent-border);border-radius:15px;
+            background:var(--accent-soft)
+        }
+        .eyebrow{
+            margin-bottom:10px;color:var(--accent);
+            font-size:10px;font-weight:750;letter-spacing:1.3px
+        }
+        .intro h2{font-size:25px;font-weight:760;letter-spacing:-.7px}
+        .intro p{
+            max-width:680px;margin-top:9px;color:var(--text-secondary);
+            font-size:13px;line-height:1.7
+        }
+
+        /* COLLECTION COUNTS */
+        .stats{
+            display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:15px;margin-bottom:25px
+        }
+        .stat-card{
+            padding:18px 20px;border:1px solid var(--border);
+            border-radius:12px;background:var(--surface);box-shadow:var(--shadow)
+        }
+        .stat-label{color:var(--text-secondary);font-size:11px}
+        .stat-value{margin-top:8px;font-size:23px;font-weight:760}
+        .stat-subtitle{margin-top:4px;color:var(--text-muted);font-size:10px}
+
+        /* TOOLBAR */
+        .collection-panel{
+            overflow:hidden;border:1px solid var(--border);
+            border-radius:13px;background:var(--surface);box-shadow:var(--shadow)
+        }
+        .collection-toolbar{
+            display:flex;justify-content:space-between;align-items:center;
+            gap:15px;padding:18px 20px;border-bottom:1px solid var(--border);
+            flex-wrap:wrap
+        }
+        .filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+        .filter-tab{
+            padding:9px 14px;border:1px solid transparent;
+            border-radius:8px;background:transparent;
+            color:var(--text-secondary);font-size:12px;font-weight:650;
+            cursor:pointer;transition:.18s
+        }
+        .filter-tab:hover{background:var(--surface-hover)}
+        .filter-tab.active{
+            background:var(--accent-soft);border-color:var(--accent-border);
+            color:var(--accent)
+        }
+        .toolbar-controls{
+            display:flex;align-items:center;gap:9px;flex-wrap:wrap
+        }
+        .search-box{position:relative}
+        .search-box svg{
+            position:absolute;left:11px;top:50%;transform:translateY(-50%);
+            width:16px;height:16px;stroke:var(--text-muted)
+        }
+        .search-input{
+            width:230px;height:37px;padding:0 12px 0 35px;
+            border:1px solid var(--border);border-radius:8px;
+            background:var(--background);color:var(--text-primary);
+            outline:none;font-size:12px
+        }
+        .search-input:focus,.sort-select:focus{
+            border-color:var(--accent)
+        }
+        .sort-select{
+            height:37px;padding:0 10px;border:1px solid var(--border);
+            border-radius:8px;background:var(--surface);
+            color:var(--text-secondary);outline:none;font-size:12px
+        }
+        .results-line{
+            display:flex;justify-content:space-between;align-items:center;
+            padding:13px 20px;color:var(--text-muted);font-size:11px;
+            border-bottom:1px solid var(--border)
+        }
+
+        /* ITEMS */
+        .items-list{padding:0 20px}
+        .collection-item{
+            display:flex;align-items:center;gap:15px;
+            padding:19px 0;border-bottom:1px solid var(--border)
+        }
+        .collection-item:last-child{border-bottom:0}
+        .item-icon{
+            width:44px;height:44px;flex-shrink:0;
+            display:grid;place-items:center;border-radius:11px;
+            background:var(--accent-soft);color:var(--accent)
+        }
+        .item-icon svg{width:21px;height:21px;stroke:currentColor}
+        .item-content{min-width:0;flex:1}
+        .item-title{
+            overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+            font-size:13px;font-weight:700
+        }
+        .item-title a:hover{color:var(--accent)}
+        .item-description{
+            display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;
+            color:var(--text-secondary);font-size:11px
+        }
+        .item-description span:not(:last-child)::after{
+            content:"·";margin-left:8px;color:var(--text-muted)
+        }
+        .item-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+        .type-badge,.status-badge{
+            display:inline-flex;align-items:center;padding:5px 8px;
+            border-radius:20px;font-size:9px;font-weight:700
+        }
+        .type-badge{background:var(--accent-soft);color:var(--accent)}
+        .status-badge.processed{background:var(--success-soft);color:var(--success)}
+        .status-badge.pending{background:var(--warning-soft);color:var(--warning)}
+        .status-badge.failed{background:var(--surface-secondary);color:var(--danger)}
+        .item-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+        .item-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: normal;
+    white-space: nowrap;
+    text-decoration: none;
+}
+        .action-button{
+            min-height:34px;padding:0 11px;border:1px solid var(--border);
+            border-radius:8px;background:var(--surface);
+            color:var(--text-secondary);font-size:11px;font-weight:650;
+            cursor:pointer;transition:.18s
+        }
+        .action-button:hover{
+            border-color:var(--accent-border);background:var(--accent-soft);
+            color:var(--accent)
+        }
+        .action-button.delete:hover{
+            border-color:#EBCBD0;background:#FFF2F3;color:var(--danger)
+        }
+        html[data-theme="dark"] .action-button.delete:hover{
+            background:#3B252B;border-color:#684047
+        }
+        .empty-state,.loading-state,.error-state{
+            padding:55px 20px;text-align:center;color:var(--text-secondary);
+            font-size:12px;line-height:1.7
+        }
+        .empty-icon{
+            width:52px;height:52px;display:grid;place-items:center;
+            margin:0 auto 14px;border-radius:15px;
+            background:var(--accent-soft);color:var(--accent)
+        }
+        .empty-icon svg{width:24px;height:24px;stroke:currentColor}
+        .empty-state strong{
+            display:block;margin-bottom:6px;color:var(--text-primary);
+            font-size:14px
+        }
+        .empty-state p{max-width:390px;margin:auto}
+        .retry-button{
+            display:block;margin:13px auto 0;padding:8px 15px;
+            border:1px solid var(--accent-border);border-radius:8px;
+            background:var(--accent-soft);color:var(--accent);
+            font-size:12px;font-weight:650;cursor:pointer
+        }
+
+        /* DETAILS MODAL */
+        .modal-backdrop{
+            position:fixed;inset:0;z-index:60;display:none;
+            align-items:center;justify-content:center;padding:20px;
+            background:rgba(15,10,20,.48)
+        }
+        .modal-backdrop.show{display:flex}
+        .modal{
+            width:min(540px,100%);max-height:85vh;overflow:auto;
+            border:1px solid var(--border);border-radius:15px;
+            background:var(--surface);box-shadow:0 20px 70px rgba(0,0,0,.2)
+        }
+        .modal-header{
+            display:flex;justify-content:space-between;align-items:center;
+            padding:19px 21px;border-bottom:1px solid var(--border)
+        }
+        .modal-header h3{font-size:15px}
+        .modal-close{
+            width:31px;height:31px;border:0;border-radius:7px;
+            background:var(--surface-secondary);cursor:pointer;font-size:18px
+        }
+        .modal-body{padding:20px}
+        .detail-title{font-size:15px;font-weight:750;line-height:1.5}
+        .detail-grid{
+            display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px
+        }
+        .detail-field{
+            padding:12px;border:1px solid var(--border);
+            border-radius:9px;background:var(--background)
+        }
+        .detail-field label{
+            display:block;margin-bottom:5px;color:var(--text-muted);
+            font-size:10px
+        }
+        .detail-field span{
+            overflow-wrap:anywhere;font-size:12px;font-weight:650
+        }
+        .modal-footer{
+            display:flex;justify-content:flex-end;gap:8px;
+            padding:15px 20px;border-top:1px solid var(--border)
+        }
+        .toast{
+            position:fixed;right:24px;bottom:24px;z-index:80;
+            max-width:calc(100% - 40px);padding:12px 17px;
+            border:1px solid var(--border);border-radius:9px;
+            background:var(--surface);box-shadow:var(--shadow);
+            color:var(--text-primary);font-size:12px;display:none
+        }
+        .toast.show{display:block}
+
+        .sidebar-overlay{display:none}
+
+        @media(max-width:1150px){
+            .main-content{padding:30px 27px 45px}
+        }
+        @media(max-width:760px){
+            .sidebar{transform:translateX(-100%);transition:transform .25s}
+            .sidebar.open{transform:translateX(0)}
+            .sidebar-overlay.show{
+                display:block;position:fixed;inset:0;z-index:25;
+                background:rgba(0,0,0,.4)
+            }
+            .main-content{margin-left:0;padding:22px 18px 35px}
+            .mobile-menu-button{display:grid}
+            .page-title{font-size:22px}
+            .stats{grid-template-columns:1fr 1fr}
+            .collection-toolbar{align-items:flex-start}
+            .toolbar-controls{width:100%}
+            .search-box{flex:1}
+            .search-input{width:100%}
+            .collection-item{align-items:flex-start;flex-wrap:wrap}
+            .item-content{width:calc(100% - 60px)}
+            .item-actions{width:100%;padding-left:59px}
+        }
+        @media(max-width:460px){
+            .topbar{align-items:flex-start}
+            .theme-select{max-width:112px;font-size:11px}
+            .intro{padding:23px 20px}
+            .intro h2{font-size:22px}
+            .stats{gap:9px}
+            .stat-card{padding:14px}
+            .stat-value{font-size:20px}
+            .collection-toolbar{padding:14px}
+            .items-list{padding:0 14px}
+            .results-line{padding:12px 14px}
+            .filter-tab{padding:8px 10px}
+            .detail-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <a href="/home" class="brand">
+        <div class="brand-logo">
+            <svg width="27" height="27" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="7" r="3.2" fill="#9874C5"/>
+                <circle cx="7" cy="23" r="3.2" fill="#9874C5"/>
+                <circle cx="25" cy="23" r="3.2" fill="#9874C5"/>
+                <circle cx="16" cy="17" r="3.5" fill="#B99AE5"/>
+                <path d="M16 10.5V13.5M13.5 19L9.5 21.5M18.5 19L22.5 21.5"
+                      stroke="#9874C5" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M10 7.5L13 5.5M22 7.5L19 5.5"
+                      stroke="#B99AE5" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div>
+            <div class="brand-name">Info<span>Miner</span></div>
+            <div class="brand-caption">KNOWLEDGE DISCOVERY</div>
+        </div>
+    </a>
+
+    <nav class="navigation">
+        <a href="/home" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>
+            </svg>
+            Home
+        </a>
+
+        <a href="/saved-documents" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 3h11l4 4v14H5z"/>
+                <path d="M15 3v5h5M8 13h8M8 17h8"/>
+            </svg>
+            Saved Documents
+        </a>
+
+        <a href="/content-summarizer" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h12v18H6z"/>
+                <path d="M9 8h6M9 12h6M9 16h4"/>
+            </svg>
+            Content Summarizer
+        </a>
+
+        <div class="nav-section">UPLOAD</div>
+
+        <a href="/document-analysis" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4m-4 4 4-4 4 4"/>
+                <path d="M4 16v4h16v-4"/>
+            </svg>
+            Document Analysis
+        </a>
+
+        <a href="/compare-documents" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="8" height="16" rx="1.5"/>
+                <rect x="13" y="4" width="8" height="16" rx="1.5"/>
+                <path d="M6 8h2M6 12h2M16 8h2M16 12h2"/>
+            </svg>
+            Compare Documents
+        </a>
+
+        <div class="nav-section">INTELLIGENCE</div>
+
+        <a href="/similarity-explorer" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10.5" cy="10.5" r="7"/>
+                <path d="m16 16 5 5M8 10.5h5M10.5 8v5"/>
+            </svg>
+            Similarity Explorer
+        </a>
+
+        <a href="/research-analytics" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+            </svg>
+            Research Analytics
+        </a>
+
+        <div class="nav-section">PREFERENCES</div>
+
+        <a href="/settings" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.5-2.6 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.8-1L12.1 7h3l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.5 2.6-1.4 1.1a8 8 0 0 1 0 2Z"/>
+            </svg>
+            Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <button class="account-trigger" id="accountTrigger"
+                type="button" aria-expanded="false" aria-controls="accountMenu">
+            <div class="avatar" id="avatar">
+                {{ identity.name[0]|upper if identity.type == "user" and identity.name else "G" }}
+            </div>
+            <div class="account-details">
+                <div class="account-name" id="accountName">
+                    {{ identity.name if identity.type == "user" else "Guest Workspace" }}
+                </div>
+                <div class="account-type">
+                    {{ "Registered Account" if identity.type == "user" else "Guest Account" }}
+                </div>
+            </div>
+            <span class="account-chevron">⌄</span>
+        </button>
+
+        <div class="account-menu" id="accountMenu" hidden>
+            <div class="account-menu-info">
+                <strong>{{ identity.name if identity.type == "user" else "Guest Workspace" }}</strong>
+                <span>{{ "Registered Account" if identity.type == "user" else "Guest Account" }}</span>
+            </div>
+            <div class="account-menu-divider"></div>
+
+            {% if identity.type == "user" %}
+                <button type="button" class="account-menu-action logout" id="logoutButton">
+                    <span>↪</span> Log Out
+                </button>
+            {% else %}
+                <a href="/" class="account-menu-action">
+                    <span>↗</span> Log In / Sign Up
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="mobile-menu-button" id="mobileMenuButton"
+                    aria-label="Open navigation">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"
+                     stroke-linecap="round">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <div>
+                <h1 class="page-title">Saved Documents</h1>
+                <p class="page-subtitle">Your uploaded documents and saved research papers, together in one place.</p>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+            <select class="theme-select" id="themeSelect" aria-label="Appearance">
+                <option value="system">Device Default</option>
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+            </select>
+        </div>
+    </header>
+
+    <section class="intro">
+        <div class="eyebrow">YOUR KNOWLEDGE COLLECTION</div>
+        <h2>Everything you've collected.</h2>
+        <p>
+            Browse your uploaded documents and saved research papers.
+            Search your collection, revisit important resources, and keep
+            your research organized.
+        </p>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-label">All Resources</div>
+            <div class="stat-value" id="allCount">—</div>
+            <div class="stat-subtitle">Across your collection</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Uploaded Documents</div>
+            <div class="stat-value" id="uploadedCount">—</div>
+            <div class="stat-subtitle">Your personal uploads</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Saved Research Papers</div>
+            <div class="stat-value" id="papersCount">—</div>
+            <div class="stat-subtitle">Papers saved from discovery</div>
+        </div>
+    </section>
+
+    <section class="collection-panel">
+
+        <div class="collection-toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Collection filter">
+                <button class="filter-tab active" data-filter="all" type="button">All</button>
+                <button class="filter-tab" data-filter="uploaded" type="button">Uploaded</button>
+                <button class="filter-tab" data-filter="saved_paper" type="button">Saved Papers</button>
+            </div>
+
+            <div class="toolbar-controls">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                         stroke-linecap="round">
+                        <circle cx="10.5" cy="10.5" r="7"/>
+                        <path d="m16 16 5 5"/>
+                    </svg>
+                    <input class="search-input" id="searchInput"
+                           type="search" placeholder="Search your collection...">
+                </div>
+
+                <select class="sort-select" id="sortSelect" aria-label="Sort collection">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="title_asc">Title A–Z</option>
+                    <option value="title_desc">Title Z–A</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="results-line">
+            <span id="resultsLabel">Loading your collection...</span>
+            <span id="filterLabel">All resources</span>
+        </div>
+
+        <div class="items-list" id="itemsList">
+            <div class="loading-state">Loading your saved documents...</div>
+        </div>
+
+    </section>
+</main>
+
+<!-- DETAILS MODAL -->
+<div class="modal-backdrop" id="detailsModal">
+    <section class="modal" role="dialog" aria-modal="true"
+             aria-labelledby="modalTitle">
+        <div class="modal-header">
+            <h3 id="modalTitle">Resource details</h3>
+            <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button class="action-button" id="modalCloseButton" type="button">Close</button>
+        </div>
+    </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ------------------------------------------
+    // THEME
+    // ------------------------------------------
+
+    const themeSelect = document.getElementById("themeSelect");
+
+    function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("infominer-theme", theme);
+        themeSelect.value = theme;
+    }
+
+    applyTheme(localStorage.getItem("infominer-theme") || "system");
+
+    themeSelect.addEventListener("change", () => {
+        applyTheme(themeSelect.value);
+    });
+
+
+    // ------------------------------------------
+    // ACCOUNT MENU
+    // ------------------------------------------
+
+    const accountTrigger = document.getElementById("accountTrigger");
+    const accountMenu = document.getElementById("accountMenu");
+
+    function closeAccountMenu() {
+        accountMenu.hidden = true;
+        accountTrigger.setAttribute("aria-expanded", "false");
+    }
+
+    accountTrigger.addEventListener("click", event => {
+        event.stopPropagation();
+        const open = accountMenu.hidden;
+        accountMenu.hidden = !open;
+        accountTrigger.setAttribute("aria-expanded", String(open));
+    });
+
+    accountMenu.addEventListener("click", event => event.stopPropagation());
+    document.addEventListener("click", closeAccountMenu);
+
+
+    // ------------------------------------------
+    // LOG OUT
+    // ------------------------------------------
+
+    document.getElementById("logoutButton")?.addEventListener("click", async event => {
+        const button = event.currentTarget;
+
+        if (!confirm("Are you sure you want to log out?")) return;
+
+        button.disabled = true;
+
+        try {
+            const response = await fetch("/auth/logout", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {"Accept": "application/json"}
+            });
+
+            if (!response.ok) throw new Error("Unable to log out.");
+            window.location.replace("/");
+        } catch (error) {
+            alert(error.message);
+            button.disabled = false;
+        }
+    });
+
+
+    // ------------------------------------------
+    // MOBILE SIDEBAR
+    // ------------------------------------------
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    document.getElementById("mobileMenuButton").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("show");
+    });
+
+    overlay.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+    });
+
+
+    // ------------------------------------------
+    // STATE
+    // ------------------------------------------
+
+    let allItems = [];
+    let activeFilter = "all";
+
+    const itemsList = document.getElementById("itemsList");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+
+
+    // ------------------------------------------
+    // HELPERS
+    // ------------------------------------------
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function formatDate(value) {
+        if (!value) return "Date unavailable";
+
+        const date = new Date(String(value).replace(" ", "T"));
+
+        if (Number.isNaN(date.getTime())) return String(value);
+
+        return date.toLocaleDateString(undefined, {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function formatFileSize(bytes) {
+        const size = Number(bytes) || 0;
+
+        if (size < 1024) return `${size} B`;
+        if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+
+        return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function getTitle(item) {
+        if (item.record_type === "uploaded") {
+            return item.filename || "Untitled document";
+        }
+
+        return item.title || item.display_name || "Untitled research paper";
+    }
+
+    function getDate(item) {
+        return item.saved_at || item.uploaded_at || item.created_at || "";
+    }
+
+    function getPaperAuthors(item) {
+        const authors = item.authors;
+
+        if (Array.isArray(authors)) {
+            return authors.map(author => {
+                if (typeof author === "string") return author;
+                return author.name || "";
+            }).filter(Boolean).join(", ");
+        }
+
+        return authors || item.author || "";
+    }
+
+    function getPaperUrl(item) {
+        if (item.url) return item.url;
+        if (item.source_url) return item.source_url;
+        if (item.doi) {
+            return String(item.doi).startsWith("http")
+                ? item.doi
+                : `https://doi.org/${String(item.doi).replace(/^doi:\s*/i, "")}`;
+        }
+        return "";
+    }
+
+    function getStatus(status) {
+        const value = String(status || "").toLowerCase();
+
+        if (value === "processed") {
+            return {label: "Processed", className: "processed"};
+        }
+
+        if (value === "failed") {
+            return {label: "Failed", className: "failed"};
+        }
+
+        return {
+            label: value ? value.charAt(0).toUpperCase() + value.slice(1) : "Pending",
+            className: "pending"
+        };
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+
+    // ------------------------------------------
+    // COUNTS
+    // ------------------------------------------
+
+    function updateCounts() {
+        const uploaded = allItems.filter(item => item.record_type === "uploaded").length;
+        const papers = allItems.filter(item => item.record_type === "saved_paper").length;
+
+        document.getElementById("allCount").textContent = allItems.length;
+        document.getElementById("uploadedCount").textContent = uploaded;
+        document.getElementById("papersCount").textContent = papers;
+    }
+
+
+    // ------------------------------------------
+    // ITEM ICONS
+    // ------------------------------------------
+
+    function getItemIcon(item) {
+        if (item.record_type === "saved_paper") {
+            return `
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 3h12v18l-6-4-6 4z"/>
+                    <path d="M9 8h6M9 12h6"/>
+                </svg>`;
+        }
+
+        return `
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h9l4 4v14H6z"/>
+                <path d="M14 3v5h5M9 13h7M9 17h7"/>
+            </svg>`;
+    }
+
+
+    // ------------------------------------------
+    // DETAILS MODAL
+    // ------------------------------------------
+
+    function openDetails(item) {
+        const isPaper = item.record_type === "saved_paper";
+        const title = getTitle(item);
+
+        const fields = isPaper
+            ? [
+                ["Authors", getPaperAuthors(item)],
+                ["Publication year", item.publication_year || item.year],
+                ["Journal / Venue", item.venue || item.journal || item.source],
+                ["DOI", item.doi],
+                ["Citations", item.citation_count ?? item.cited_by_count],
+                ["Access", item.open_access ? "Open Access" : "Not specified"],
+                ["Saved on", formatDate(getDate(item))]
+            ]
+            : [
+                ["File type", String(item.file_type || "Document").toUpperCase()],
+                ["File size", formatFileSize(item.file_size)],
+                ["Uploaded on", formatDate(item.uploaded_at)],
+                ["Processing status", item.processing_status || "Unknown"]
+            ];
+
+        const body = document.getElementById("modalBody");
+        body.replaceChildren();
+
+        const heading = document.createElement("div");
+        heading.className = "detail-title";
+        heading.textContent = title;
+        body.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "detail-grid";
+
+        fields.forEach(([label, value]) => {
+            if (value === undefined || value === null || value === "") return;
+
+            const field = document.createElement("div");
+            field.className = "detail-field";
+
+            const fieldLabel = document.createElement("label");
+            fieldLabel.textContent = label;
+
+            const fieldValue = document.createElement("span");
+            fieldValue.textContent = Array.isArray(value)
+                ? value.join(", ")
+                : String(value);
+
+            field.append(fieldLabel, fieldValue);
+            grid.appendChild(field);
+        });
+
+        body.appendChild(grid);
+        document.getElementById("detailsModal").classList.add("show");
+    }
+
+    function closeModal() {
+        document.getElementById("detailsModal").classList.remove("show");
+    }
+
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("modalCloseButton").addEventListener("click", closeModal);
+
+    document.getElementById("detailsModal").addEventListener("click", event => {
+        if (event.target.id === "detailsModal") closeModal();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeModal();
+            closeAccountMenu();
+        }
+    });
+
+
+    // ------------------------------------------
+    // DELETE ITEM
+    // ------------------------------------------
+
+    async function deleteItem(item, button) {
+        const isPaper = item.record_type === "saved_paper";
+        const title = getTitle(item);
+
+        const message = isPaper
+            ? `Remove "${title}" from your saved research papers?`
+            : `Permanently delete "${title}" and its indexed content?`;
+
+        if (!confirm(message)) return;
+
+        button.disabled = true;
+        button.textContent = "Deleting...";
+
+        const endpoint = isPaper
+            ? `/saved-papers/${encodeURIComponent(item.id)}`
+            : `/documents/${encodeURIComponent(item.id)}`;
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "DELETE",
+                credentials: "same-origin",
+                headers: {"Accept": "application/json"}
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.replace("/");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(result.detail || result.message || "Could not delete this item.");
+            }
+
+            allItems = allItems.filter(existing => !(
+                existing.record_type === item.record_type &&
+                String(existing.id) === String(item.id)
+            ));
+
+            updateCounts();
+            renderItems();
+            showToast(isPaper ? "Paper removed from your collection." : "Document deleted successfully.");
+
+        } catch (error) {
+            showToast(error.message);
+            button.disabled = false;
+            button.textContent = "Delete";
+        }
+    }
+
+
+    // ------------------------------------------
+    // CREATE ITEM
+    // ------------------------------------------
+
+    function createItem(item) {
+        const isPaper = item.record_type === "saved_paper";
+        const row = document.createElement("article");
+        row.className = "collection-item";
+
+        const icon = document.createElement("div");
+        icon.className = "item-icon";
+        icon.innerHTML = getItemIcon(item);
+
+        const content = document.createElement("div");
+        content.className = "item-content";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = getTitle(item);
+
+        const description = document.createElement("div");
+        description.className = "item-description";
+
+        const details = isPaper
+            ? [
+                getPaperAuthors(item),
+                item.publication_year || item.year,
+                item.venue || item.journal || item.source
+            ]
+            : [
+                String(item.file_type || "Document").toUpperCase(),
+                formatFileSize(item.file_size),
+                formatDate(item.uploaded_at)
+            ];
+
+        details.filter(Boolean).forEach(value => {
+            const span = document.createElement("span");
+            span.textContent = String(value);
+            description.appendChild(span);
+        });
+
+        const badges = document.createElement("div");
+        badges.className = "item-badges";
+
+        const typeBadge = document.createElement("span");
+        typeBadge.className = "type-badge";
+        typeBadge.textContent = isPaper ? "Research Paper" : "Uploaded Document";
+        badges.appendChild(typeBadge);
+
+        if (!isPaper) {
+            const statusInfo = getStatus(item.processing_status);
+            const status = document.createElement("span");
+            status.className = `status-badge ${statusInfo.className}`;
+            status.textContent = statusInfo.label;
+            badges.appendChild(status);
+        }
+
+        content.append(title, description, badges);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const viewButton = document.createElement("button");
+        viewButton.type = "button";
+        viewButton.className = "action-button";
+        viewButton.textContent = "View details";
+        viewButton.addEventListener("click", () => openDetails(item));
+
+        actions.appendChild(viewButton);
+
+        if (isPaper) {
+            const paperUrl = getPaperUrl(item);
+
+            if (paperUrl) {
+                const openLink = document.createElement("a");
+                openLink.className = "action-button";
+                openLink.textContent = "Open paper";
+                openLink.href = paperUrl;
+                openLink.target = "_blank";
+                openLink.rel = "noopener noreferrer";
+                actions.appendChild(openLink);
+            }
+        }
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "action-button delete";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteItem(item, deleteButton));
+
+        actions.appendChild(deleteButton);
+        row.append(icon, content, actions);
+
+        return row;
+    }
+
+
+    // ------------------------------------------
+    // FILTER + SEARCH + SORT
+    // ------------------------------------------
+
+    function getVisibleItems() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        let items = allItems.filter(item => {
+            if (activeFilter !== "all" && item.record_type !== activeFilter) {
+                return false;
+            }
+
+            if (!query) return true;
+
+            const searchable = [
+                getTitle(item),
+                getPaperAuthors(item),
+                item.file_type,
+                item.venue,
+                item.journal,
+                item.doi,
+                item.publication_year,
+                item.year
+            ].filter(Boolean).join(" ").toLowerCase();
+
+            return searchable.includes(query);
+        });
+
+        const sort = sortSelect.value;
+
+        items.sort((a, b) => {
+            if (sort === "title_asc") {
+                return getTitle(a).localeCompare(getTitle(b));
+            }
+
+            if (sort === "title_desc") {
+                return getTitle(b).localeCompare(getTitle(a));
+            }
+
+            const dateA = new Date(String(getDate(a)).replace(" ", "T")).getTime() || 0;
+            const dateB = new Date(String(getDate(b)).replace(" ", "T")).getTime() || 0;
+
+            return sort === "oldest" ? dateA - dateB : dateB - dateA;
+        });
+
+        return items;
+    }
+
+
+    // ------------------------------------------
+    // RENDER COLLECTION
+    // ------------------------------------------
+
+    function renderItems() {
+        const items = getVisibleItems();
+        itemsList.replaceChildren();
+
+        document.getElementById("resultsLabel").textContent =
+            `${items.length} ${items.length === 1 ? "resource" : "resources"}`;
+
+        const labels = {
+            all: "All resources",
+            uploaded: "Uploaded documents",
+            saved_papers: "Saved research papers"
+        };
+
+        document.getElementById("filterLabel").textContent = labels[activeFilter];
+
+        if (!items.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+
+            const icon = document.createElement("div");
+            icon.className = "empty-icon";
+            icon.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 3h11l4 4v14H5z"/>
+                    <path d="M15 3v5h5M8 13h8M8 17h5"/>
+                </svg>`;
+
+            const heading = document.createElement("strong");
+            const description = document.createElement("p");
+
+            if (searchInput.value.trim()) {
+                heading.textContent = "No matching resources found.";
+                description.textContent = "Try a different search term or change your filters.";
+            } else if (activeFilter === "uploaded") {
+                heading.textContent = "No uploaded documents yet.";
+                description.textContent = "Documents you upload to InfoMiner will appear here.";
+            } else if (activeFilter === "saved_paper") {
+                heading.textContent = "No saved research papers yet.";
+                description.textContent = "Save papers from Similarity Explorer to keep them in your collection.";
+            } else {
+                heading.textContent = "Your collection is waiting to grow.";
+                description.textContent = "Upload documents or save research papers to start building your knowledge collection.";
+            }
+
+            empty.append(icon, heading, description);
+            itemsList.appendChild(empty);
+            return;
+        }
+
+        items.forEach(item => itemsList.appendChild(createItem(item)));
+    }
+
+
+    // ------------------------------------------
+    // FILTER EVENTS
+    // ------------------------------------------
+
+    document.querySelectorAll(".filter-tab").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll(".filter-tab").forEach(tab => {
+                tab.classList.remove("active");
+            });
+
+            button.classList.add("active");
+            activeFilter = button.dataset.filter;
+            renderItems();
+        });
+    });
+
+    searchInput.addEventListener("input", renderItems);
+    sortSelect.addEventListener("change", renderItems);
+
+
+    // ------------------------------------------
+    // LOAD COLLECTION
+    // ------------------------------------------
+
+    async function loadCollection() {
+        itemsList.innerHTML = '<div class="loading-state">Loading your saved documents...</div>';
+
+        try {
+            const response = await fetch("/saved-documents/collection?collection=all", {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {"Accept": "application/json"}
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.replace("/");
+                return;
+            }
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to load your collection.");
+            }
+
+            allItems = Array.isArray(data.items) ? data.items : [];
+
+            updateCounts();
+            renderItems();
+
+        } catch (error) {
+            itemsList.replaceChildren();
+
+            const errorBox = document.createElement("div");
+            errorBox.className = "error-state";
+
+            const message = document.createElement("div");
+            message.textContent = error.message;
+
+            const retry = document.createElement("button");
+            retry.className = "retry-button";
+            retry.textContent = "Try again";
+            retry.addEventListener("click", loadCollection);
+
+            errorBox.append(message, retry);
+            itemsList.appendChild(errorBox);
+
+            document.getElementById("resultsLabel").textContent =
+                "Collection could not be loaded";
+        }
+    }
+
+    loadCollection();
+</script>
+
+</body>
+</html>

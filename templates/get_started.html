@@ -1,0 +1,624 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Get Started | InfoMiner</title>
+
+    <style>
+        :root {
+            --lilac: #7651A8;
+            --lilac-dark: #62408F;
+            --lilac-light: #F3EEFA;
+            --lilac-border: #E8DDF5;
+            --black: #17141C;
+            --muted: #77717E;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #FFFFFF;
+            color: var(--black);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", sans-serif;
+        }
+
+        /* Navbar */
+
+        .navbar {
+            width: 100%;
+            padding: 25px 7%;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            color: var(--black);
+        }
+
+        .logo {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            background: var(--lilac-light);
+            border: 1px solid var(--lilac-border);
+            border-radius: 13px;
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 750;
+            letter-spacing: -0.8px;
+        }
+
+        .brand-name span {
+            color: var(--lilac);
+        }
+
+        .brand-caption {
+            font-size: 10px;
+            letter-spacing: 1.4px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        /* Main layout */
+
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 20px 70px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 445px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 27px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--lilac);
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 31px;
+            letter-spacing: -1px;
+            font-weight: 780;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Authentication card */
+
+        .auth-card {
+            border: 1px solid #EDE9F1;
+            border-radius: 17px;
+            padding: 30px;
+            background: #FFFFFF;
+            box-shadow: 0 12px 40px rgba(35, 20, 50, 0.045);
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 5px;
+            background: #F6F4F8;
+            border-radius: 10px;
+            margin-bottom: 27px;
+        }
+
+        .tab {
+            border: none;
+            padding: 11px;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab.active {
+            color: var(--lilac-dark);
+            background: #FFFFFF;
+            box-shadow: 0 2px 7px rgba(0, 0, 0, 0.06);
+        }
+
+        .field {
+            margin-bottom: 19px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 9px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 47px;
+            border: 1px solid #E4DFE9;
+            border-radius: 9px;
+            padding: 0 14px;
+            outline: none;
+            color: var(--black);
+            background: #FFFFFF;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .field input::placeholder {
+            color: #AAA4B0;
+        }
+
+        .field input:focus {
+            border-color: var(--lilac);
+            box-shadow: 0 0 0 3px rgba(118, 81, 168, 0.10);
+        }
+
+        .primary-button {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 9px;
+            background: var(--lilac);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+
+        .primary-button:hover {
+            background: var(--lilac-dark);
+        }
+
+        .primary-button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Divider */
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 23px 0;
+            color: #99929F;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: #ECE8EF;
+        }
+
+        /* Guest */
+
+        .guest-button {
+            width: 100%;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid var(--lilac-border);
+            border-radius: 9px;
+            background: var(--lilac-light);
+            color: var(--lilac-dark);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .guest-button:hover {
+            background: #EDE4F7;
+            border-color: #D6C4EA;
+        }
+
+        .guest-button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .guest-note {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* Messages */
+
+        .message {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 19px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            display: block;
+            color: #A52C3B;
+            background: #FFF0F1;
+            border: 1px solid #F4D7DA;
+        }
+
+        .message.success {
+            display: block;
+            color: #287447;
+            background: #EFFAF3;
+            border: 1px solid #D6EEDD;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 520px) {
+            .navbar {
+                padding: 20px 6%;
+            }
+
+            .main {
+                padding: 25px 16px 50px;
+            }
+
+            .auth-card {
+                padding: 23px 19px;
+            }
+
+            .heading h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="brand">
+            <div class="logo">
+                <svg width="27" height="27" viewBox="0 0 32 32"
+                     fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="16" cy="7" r="3.2" fill="#7651A8"/>
+                    <circle cx="7" cy="23" r="3.2" fill="#7651A8"/>
+                    <circle cx="25" cy="23" r="3.2" fill="#7651A8"/>
+                    <circle cx="16" cy="17" r="3.5" fill="#A98BCB"/>
+                    <path d="M16 10.5V13.5M13.5 19L9.5 21.5M18.5 19L22.5 21.5"
+                          stroke="#7651A8" stroke-width="2.2"
+                          stroke-linecap="round"/>
+                    <path d="M10 7.5L13 5.5M22 7.5L19 5.5"
+                          stroke="#A98BCB" stroke-width="1.5"
+                          stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div>
+                <div class="brand-name">Info<span>Miner</span></div>
+                <div class="brand-caption">AI-POWERED KNOWLEDGE DISCOVERY</div>
+            </div>
+        </a>
+    </nav>
+
+    <main class="main">
+        <div class="container">
+
+            <a href="/" class="back-link">
+                <span>←</span> Back to Home
+            </a>
+
+            <div class="heading">
+                <h1>Choose how you'd like to get started.</h1>
+                <p>Sign in to your account or explore InfoMiner as a guest.</p>
+            </div>
+
+            <section class="auth-card">
+
+                <div class="tabs">
+                    <button type="button" class="tab active" id="loginTab">
+                        Login
+                    </button>
+
+                    <button type="button" class="tab" id="signupTab">
+                        Sign Up
+                    </button>
+                </div>
+
+                <div id="message" class="message" role="alert"></div>
+
+                <form id="authForm" autocomplete="off">
+                    <div class="field" id="nameField" hidden>
+                        <label for="name">Full name</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Enter your name"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-button" id="submitButton">
+                        Login <span>→</span>
+                    </button>
+
+                </form>
+
+                <div class="divider">OR</div>
+
+                <button type="button" class="guest-button" id="guestButton">
+                    <span>✦</span>
+                    Continue as Guest
+                </button>
+
+                <p class="guest-note">
+                    Guest access provides a temporary workspace.
+                    Your guest session is limited to 24 hours.
+                </p>
+
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        Upload. Discover. Connect. Understand.
+    </footer>
+
+    <script>
+        const authForm = document.getElementById("authForm");
+        const loginTab = document.getElementById("loginTab");
+        const signupTab = document.getElementById("signupTab");
+        const nameField = document.getElementById("nameField");
+        const nameInput = document.getElementById("name");
+        const passwordInput = document.getElementById("password");
+        const submitButton = document.getElementById("submitButton");
+        const guestButton = document.getElementById("guestButton");
+        const message = document.getElementById("message");
+
+        let currentMode = "login";
+
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = "message " + type;
+        }
+
+        function clearMessage() {
+            message.textContent = "";
+            message.className = "message";
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            clearMessage();
+
+            const isSignup = mode === "signup";
+            if (isSignup) {
+    authForm.reset();
+}
+
+            loginTab.classList.toggle("active", !isSignup);
+            signupTab.classList.toggle("active", isSignup);
+
+            nameField.hidden = !isSignup;
+            nameInput.required = isSignup;
+
+            passwordInput.autocomplete = isSignup
+                ? "new-password"
+                : "current-password";
+
+            submitButton.innerHTML = isSignup
+                ? 'Create Account <span>→</span>'
+                : 'Login <span>→</span>';
+        }
+
+        loginTab.addEventListener("click", () => setMode("login"));
+        signupTab.addEventListener("click", () => setMode("signup"));
+
+        async function readResponse(response) {
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                let errorText = data.detail || "Something went wrong.";
+
+                if (Array.isArray(errorText)) {
+                    errorText = errorText
+                        .map(item => item.msg || "Invalid input")
+                        .join(". ");
+                }
+
+                throw new Error(errorText);
+            }
+
+            return data;
+        }
+
+        async function sendRequest(url, payload = null) {
+            const options = {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {}
+            };
+
+            if (payload !== null) {
+                options.headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(payload);
+            }
+
+            const response = await fetch(url, options);
+            return await readResponse(response);
+        }
+
+        authForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            clearMessage();
+
+            const email = document.getElementById("email").value.trim();
+            const password = passwordInput.value;
+
+            if (!email || !password) {
+                showMessage("Please enter your email and password.", "error");
+                return;
+            }
+
+            if (currentMode === "signup" && password.length < 8) {
+                showMessage(
+                    "Password must contain at least 8 characters.",
+                    "error"
+                );
+                return;
+            }
+
+            
+            submitButton.disabled = true;
+            submitButton.textContent =
+                currentMode === "signup" ? "Creating account..." : "Logging in...";
+
+            try {
+                let result;
+
+                if (currentMode === "signup") {
+                    const name = nameInput.value.trim();
+
+                    if (!name) {
+                        throw new Error("Please enter your name.");
+                    }
+
+                    result = await sendRequest("/auth/register", {
+                        name: name,
+                        email: email,
+                        password: password
+                    });
+                } else {
+                    result = await sendRequest("/auth/login", {
+                        email: email,
+                        password: password
+                    });
+                }
+
+                if (currentMode === "signup") {
+    authForm.reset();
+    setMode("login");
+    showMessage(
+        "Account created successfully! Please log in.",
+        "success"
+    );
+} else {
+    window.location.href = "/home";
+}
+
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = currentMode === "signup"
+        ? 'Create Account <span>→</span>'
+        : 'Login <span>→</span>';
+}
+        });
+
+        guestButton.addEventListener("click", async () => {
+            clearMessage();
+
+            guestButton.disabled = true;
+            guestButton.textContent = "Starting guest session...";
+
+            try {
+                await sendRequest("/auth/guest");
+
+                window.location.href = "/home";
+
+            } catch (error) {
+                showMessage(error.message, "error");
+            } finally {
+                guestButton.disabled = false;
+                guestButton.innerHTML =
+                    "<span>✦</span> Continue as Guest";
+            }
+        });
+    </script>
+
+</body>
+</html>
