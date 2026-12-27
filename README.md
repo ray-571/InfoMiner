@@ -26,24 +26,44 @@ InfoMiner is an AI-powered document intelligence platform that helps users explo
 
 ## Installation
 
+### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/YOUR_USERNAME/InfoMiner.git
 cd InfoMiner
-
-python -m venv .venv
-.venv\Scripts\activate
-
-pip install -r requirements.txt
 ```
 
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the Virtual Environment
+
+**Windows:**
+```powershell
+.venv\Scripts\activate
+```
+
+**Linux / macOS:**
+```bash
+source .venv/bin/activate
+```
+
+### 4. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
 Configure your Groq API key, then start the application:
+### 5. Run the Application
 
 ```bash
 uvicorn main:app --reload --port 8001
 ```
 
 Open `http://127.0.0.1:8001` in your browser.
-
 ---
 
 **InfoMiner — Upload. Discover. Connect. Understand.**
