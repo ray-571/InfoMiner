@@ -7,7 +7,7 @@ from contextlib import closing
 
 from pwdlib import PasswordHash
 
-from database import get_connection
+from core.database import get_connection
 
 
 # ----------------------------------

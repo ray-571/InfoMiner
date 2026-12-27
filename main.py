@@ -29,7 +29,7 @@ from pydantic import (
     model_validator
 )
 
-from config import (
+from core.config import (
     UPLOAD_DIR,
     SUPPORTED_EXTENSIONS,
     MAX_UPLOAD_SIZE,
@@ -39,7 +39,7 @@ from config import (
     GUEST_SESSION_MAX_AGE
 )
 
-from database import get_connection
+from core.database import get_connection
 
 from services.auth_service import (
     register_user,

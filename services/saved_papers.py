@@ -1,7 +1,7 @@
 
 import json
 
-from database import get_connection
+from core.database import get_connection
 
 
 def _get_owner(user_id=None, guest_id=None):

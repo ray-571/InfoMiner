@@ -5,7 +5,7 @@ import uuid
 import chromadb
 from sentence_transformers import CrossEncoder
 
-from config import CHROMA_DIR
+from core.config import CHROMA_DIR
 
 
 client = chromadb.PersistentClient(path=str(CHROMA_DIR))

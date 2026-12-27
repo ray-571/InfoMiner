@@ -1,14 +1,9 @@
 
 import sqlite3
-from config import BASE_DIR
-from contextlib import closing
 import hashlib
-
 from pathlib import Path
-
-
-DATABASE_PATH = BASE_DIR / "data" / "infominer.db"
-
+from contextlib import closing
+from core.config import DATABASE_PATH
 
 def get_connection():
     connection = sqlite3.connect(DATABASE_PATH)
