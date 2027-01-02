@@ -29,7 +29,7 @@ InfoMiner is an AI-powered document intelligence platform that helps users explo
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/ray-571/InfoMiner.git
+git clone https://github.com/Annshuu71/InfoMiner.git
 cd InfoMiner
 ```
 
